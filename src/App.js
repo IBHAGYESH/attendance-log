@@ -12,6 +12,19 @@ import RegularClock from "./components/RegularClock";
 let stopwatchMilliseconds = 0;
 let countdownMilliseconds = 0;
 
+let breakstopwatchMilliseconds = 0;
+
+/**
+ *
+ * @param {Date} startTime
+ * @param {number} currentTime
+ */
+const setBreakStopwatchTimer = (startTime, currentTime) => {
+	if (currentTime) {
+		breakstopwatchMilliseconds = Math.abs(currentTime - startTime);
+	}
+};
+
 /**
  *
  * @param {Date} startTime
@@ -32,9 +45,12 @@ const setCountDownTimer = (currentTime, endTime) => {
 	countdownMilliseconds = Math.abs(currentTime - endTime);
 };
 
+var breakStopwatch = document.querySelector("#breakStopwatch");
+
 function App() {
 	const stopwatch = useRef();
 	const countdown = useRef();
+	// const breakStopwatch = useRef();
 
 	const [punchIn, setPunchIn] = useState(false);
 	const [breakStart, setBreakStart] = useState(false);
@@ -53,6 +69,8 @@ function App() {
 
 	const [stopWatchTimerId, setStopWatchTimerId] = useState(null);
 	const [countdownTimerId, setCountdownTimerId] = useState(null);
+
+	const [breakStopWatchTimerId, setBreakStopWatchTimerId] = useState(null);
 
 	const timeStart = useCallback(() => {
 		clearInterval(stopWatchTimerId);
@@ -75,7 +93,6 @@ function App() {
 		clearInterval(stopWatchTimerId);
 	}, [stopWatchTimerId]);
 
-	////
 	const countdownTimeStart = useCallback(() => {
 		clearInterval(countdownTimerId);
 		const timer = setInterval(() => {
@@ -97,6 +114,27 @@ function App() {
 		clearInterval(countdownTimerId);
 	}, [countdownTimerId]);
 
+	const breakTimeStart = useCallback(() => {
+		clearInterval(breakStopWatchTimerId);
+		const timer = setInterval(() => {
+			breakstopwatchMilliseconds += 10;
+
+			let dateBreakStopwatchTimer = new Date(breakstopwatchMilliseconds);
+
+			breakStopwatch.innerHTML =
+				("0" + dateBreakStopwatchTimer.getUTCHours()).slice(-2) +
+				":" +
+				("0" + dateBreakStopwatchTimer.getUTCMinutes()).slice(-2) +
+				":" +
+				("0" + dateBreakStopwatchTimer.getUTCSeconds()).slice(-2);
+		}, 10);
+		setBreakStopWatchTimerId(timer);
+	}, [breakStopWatchTimerId]);
+
+	const breakTimePaused = useCallback(() => {
+		clearInterval(breakStopWatchTimerId);
+	}, [breakStopWatchTimerId]);
+
 	const startStopTimer = useCallback(() => {
 		if (!punchIn) {
 			// punch in
@@ -110,7 +148,7 @@ function App() {
 
 			const getShiftEndTime = new Date();
 			setEndTime(
-				new Date(getShiftEndTime?.setHours(getShiftEndTime?.getHours() + 8))
+				new Date(getShiftEndTime?.setHours(getShiftEndTime?.getHours() + 9))
 			);
 			punchInData.shiftEndTime = getShiftEndTime;
 
@@ -181,6 +219,79 @@ function App() {
 		timeStart,
 	]);
 
+	const startStopBreakTimer = useCallback(() => {
+		if (!breakStart) {
+			// break start
+			const breakStartData = {
+				...JSON.parse(
+					localStorage.getItem(
+						`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+					)
+				),
+			};
+
+			setBreakStart(!breakStart);
+			breakStartData.breakStart = true;
+
+			setLastPunch(new Date());
+			breakStartData.lastPunch = new Date();
+
+			setPunchCount((state) => state + 1);
+			breakStartData.punchCount = punchCount + 1;
+
+			setBreakStartTime(new Date());
+			breakStartData.breakStartTime = new Date();
+
+			setBreakStopwatchTimer(new Date());
+
+			breakTimeStart();
+			if (
+				localStorage.getItem(
+					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+				)
+			) {
+				localStorage.setItem(
+					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`,
+					JSON.stringify(breakStartData)
+				);
+			}
+		} else {
+			// break end
+			const breakendData = {
+				...JSON.parse(
+					localStorage.getItem(
+						`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+					)
+				),
+			};
+
+			setBreakStart(!punchIn);
+			breakendData.breakStart = false;
+
+			setLastPunch(new Date());
+			breakendData.lastPunch = new Date();
+
+			setPunchCount((state) => state + 1);
+			breakendData.punchCount = punchCount + 1;
+
+			setBreakEndTime(new Date());
+			breakendData.breakEndTime = new Date();
+
+			breakTimePaused();
+
+			if (
+				localStorage.getItem(
+					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+				)
+			) {
+				localStorage.setItem(
+					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`,
+					JSON.stringify(breakendData)
+				);
+			}
+		}
+	}, [breakStart, breakTimePaused, breakTimeStart, punchCount, punchIn]);
+
 	const setData = () => {
 		let localData = localStorage.getItem(
 			`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
@@ -229,22 +340,35 @@ function App() {
 				<br />
 				<div>
 					<span>Time Elapsed: </span>
-					<span id="stopwatch" ref={stopwatch}>
-						00:00:00
-					</span>
+					<span ref={stopwatch}>00:00:00</span>
 				</div>
 				<div>
 					<span>Time Remaining: </span>
-					<span id="countdown" ref={countdown}>
-						00:00:00
-					</span>
+					<span ref={countdown}>00:00:00</span>
 				</div>
+				<br />
+				{breakStart && (
+					<div>
+						<span>Break Time Elapsed: </span>
+						<span id="breakStopwatch">00:00:00</span>
+					</div>
+				)}
 				<br />
 				<div>{`Punch Out Time: ${
 					punchOutTime?.toLocaleTimeString() || "-"
 				}`}</div>
 				<div>{`Last Punch: ${lastPunch?.toLocaleTimeString() || "-"}`}</div>
 				<div>{`Punch count: ${punchCount}`}</div>
+				<br />
+				{punchIn && (
+					<Button
+						onClick={startStopBreakTimer}
+						variant={punchIn ? "contained" : "outlined"}
+						color="warning"
+					>
+						{breakStart ? "Resume" : "Break"}
+					</Button>
+				)}
 				<br />
 				<Button
 					onClick={startStopTimer}
