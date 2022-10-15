@@ -2,7 +2,7 @@ import "./App.css";
 
 import Button from "@mui/material/Button";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, createRef } from "react";
 import { useState } from "react";
 
 import Timer from "./components/Timer";
@@ -22,6 +22,8 @@ let breakstopwatchMilliseconds = 0;
 const setBreakStopwatchTimer = (startTime, currentTime) => {
 	if (currentTime) {
 		breakstopwatchMilliseconds = Math.abs(currentTime - startTime);
+	} else {
+		breakstopwatchMilliseconds = 0;
 	}
 };
 
@@ -33,6 +35,8 @@ const setBreakStopwatchTimer = (startTime, currentTime) => {
 const setStopwatchTimer = (startTime, currentTime) => {
 	if (currentTime) {
 		stopwatchMilliseconds = Math.abs(currentTime - startTime);
+	} else {
+		stopwatchMilliseconds = 0;
 	}
 };
 
@@ -45,32 +49,29 @@ const setCountDownTimer = (currentTime, endTime) => {
 	countdownMilliseconds = Math.abs(currentTime - endTime);
 };
 
-var breakStopwatch = document.querySelector("#breakStopwatch");
-
 function App() {
 	const stopwatch = useRef();
 	const countdown = useRef();
-	// const breakStopwatch = useRef();
+	const breakStopwatch = useRef();
 
-	const [punchIn, setPunchIn] = useState(false);
-	const [breakStart, setBreakStart] = useState(false);
-
-	const [lastPunch, setLastPunch] = useState(null);
-
+	const [isEvenPunch, setIsEvenPunch] = useState(false);
 	const [endTime, setEndTime] = useState(null);
-
-	const [punchCount, setPunchCount] = useState(0);
-
 	const [punchInTime, setpunchInTime] = useState(null);
 	const [punchOutTime, setpunchOutTime] = useState(null);
-
-	const [breakStartTime, setBreakStartTime] = useState(null);
-	const [breakEndTime, setBreakEndTime] = useState(null);
 
 	const [stopWatchTimerId, setStopWatchTimerId] = useState(null);
 	const [countdownTimerId, setCountdownTimerId] = useState(null);
 
+	const [isOnBreak, setIsOnBreak] = useState(false);
+	const [breakStartTime, setBreakStartTime] = useState(null);
+	const [breakEndTime, setBreakEndTime] = useState(null);
+	const [breakTime, setBreakTime] = useState(0);
+	const [breakTimeExceeded, setBreakTimeExceeded] = useState(false);
+
 	const [breakStopWatchTimerId, setBreakStopWatchTimerId] = useState(null);
+
+	const [punchCount, setPunchCount] = useState(0);
+	const [lastPunch, setLastPunch] = useState(null);
 
 	const timeStart = useCallback(() => {
 		clearInterval(stopWatchTimerId);
@@ -121,7 +122,7 @@ function App() {
 
 			let dateBreakStopwatchTimer = new Date(breakstopwatchMilliseconds);
 
-			breakStopwatch.innerHTML =
+			breakStopwatch.current.innerHTML =
 				("0" + dateBreakStopwatchTimer.getUTCHours()).slice(-2) +
 				":" +
 				("0" + dateBreakStopwatchTimer.getUTCMinutes()).slice(-2) +
@@ -129,19 +130,19 @@ function App() {
 				("0" + dateBreakStopwatchTimer.getUTCSeconds()).slice(-2);
 		}, 10);
 		setBreakStopWatchTimerId(timer);
-	}, [breakStopWatchTimerId]);
+	}, [breakStopWatchTimerId, breakStopwatch]);
 
 	const breakTimePaused = useCallback(() => {
 		clearInterval(breakStopWatchTimerId);
 	}, [breakStopWatchTimerId]);
 
 	const startStopTimer = useCallback(() => {
-		if (!punchIn) {
+		if (!isEvenPunch) {
 			// punch in
 			const punchInData = {};
 
-			setPunchIn(!punchIn);
-			punchInData.punchIn = true;
+			setIsEvenPunch(!isEvenPunch);
+			punchInData.isEvenPunch = !isEvenPunch;
 
 			setLastPunch(new Date());
 			punchInData.lastPunch = new Date();
@@ -184,8 +185,8 @@ function App() {
 				),
 			};
 
-			setPunchIn(!punchIn);
-			punchOutData.punchIn = false;
+			setIsEvenPunch(!isEvenPunch);
+			punchOutData.isEvenPunch = !isEvenPunch;
 
 			setLastPunch(new Date());
 			punchOutData.lastPunch = new Date();
@@ -213,14 +214,14 @@ function App() {
 	}, [
 		countdownTimePaused,
 		countdownTimeStart,
-		punchCount,
-		punchIn,
 		timePaused,
 		timeStart,
+		punchCount,
+		isEvenPunch,
 	]);
 
 	const startStopBreakTimer = useCallback(() => {
-		if (!breakStart) {
+		if (!isOnBreak) {
 			// break start
 			const breakStartData = {
 				...JSON.parse(
@@ -230,8 +231,8 @@ function App() {
 				),
 			};
 
-			setBreakStart(!breakStart);
-			breakStartData.breakStart = true;
+			setIsOnBreak(!isOnBreak);
+			breakStartData.isOnBreak = !isOnBreak;
 
 			setLastPunch(new Date());
 			breakStartData.lastPunch = new Date();
@@ -242,9 +243,14 @@ function App() {
 			setBreakStartTime(new Date());
 			breakStartData.breakStartTime = new Date();
 
-			setBreakStopwatchTimer(new Date());
+			countdownTimePaused();
+			countdown.current.innerHTML = "00:00:00";
+			setCountDownTimer();
+
+			setBreakStopwatchTimer();
 
 			breakTimeStart();
+
 			if (
 				localStorage.getItem(
 					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
@@ -265,8 +271,8 @@ function App() {
 				),
 			};
 
-			setBreakStart(!punchIn);
-			breakendData.breakStart = false;
+			setIsOnBreak(!isOnBreak);
+			breakendData.isOnBreak = !isOnBreak;
 
 			setLastPunch(new Date());
 			breakendData.lastPunch = new Date();
@@ -277,7 +283,34 @@ function App() {
 			setBreakEndTime(new Date());
 			breakendData.breakEndTime = new Date();
 
+			const getBreakTimeInMinutes =
+				new Date().getMinutes() - breakStartTime.getMinutes();
+
+			const breakExceededTime = 45 - getBreakTimeInMinutes;
+
+			setBreakTime(getBreakTimeInMinutes);
+
+			if (breakTimeExceeded) {
+				setEndTime(
+					new Date(endTime?.setHours(endTime?.getMinutes() + breakExceededTime))
+				);
+			}
+
+			if (getBreakTimeInMinutes > 45 || breakTime > 45) {
+				setBreakTimeExceeded(true);
+				setEndTime(
+					new Date(endTime?.setHours(endTime?.getMinutes() + breakExceededTime))
+				);
+			}
+
+			setBreakStartTime(null);
+			setBreakEndTime(null);
+
 			breakTimePaused();
+			breakStopwatch.current.innerHTML = "00:00:00";
+			setBreakStopwatchTimer();
+
+			countdownTimeStart();
 
 			if (
 				localStorage.getItem(
@@ -290,7 +323,18 @@ function App() {
 				);
 			}
 		}
-	}, [breakStart, breakTimePaused, breakTimeStart, punchCount, punchIn]);
+	}, [
+		breakStartTime,
+		breakTime,
+		breakTimeExceeded,
+		breakTimePaused,
+		breakTimeStart,
+		countdownTimePaused,
+		countdownTimeStart,
+		endTime,
+		isOnBreak,
+		punchCount,
+	]);
 
 	const setData = () => {
 		let localData = localStorage.getItem(
@@ -298,41 +342,54 @@ function App() {
 		);
 		if (localData) {
 			const dataObj = JSON.parse(localData);
-			setPunchIn(dataObj.punchIn);
-			setLastPunch(new Date(dataObj.lastPunch));
+			setIsEvenPunch(dataObj.isEvenPunch);
 			setEndTime(new Date(dataObj.shiftEndTime));
-			setPunchCount(dataObj.punchCount);
 			setpunchInTime(new Date(dataObj.punchInTime));
 			setStopwatchTimer(new Date(dataObj.punchInTime), Date.now());
 			setCountDownTimer(Date.now(), new Date(dataObj.shiftEndTime));
+			//
+			setIsOnBreak(dataObj.isOnBreak);
+			setBreakStartTime(new Date(dataObj.breakStartTime));
+			setBreakStopwatchTimer(new Date(dataObj.breakStartTime), Date.now());
+			//
+			setPunchCount(dataObj.punchCount);
+			setLastPunch(new Date(dataObj.lastPunch));
 		} else {
 			console.log("no data found");
 		}
 	};
 
 	useEffect(() => {
-		if (punchIn && !stopWatchTimerId && !countdownTimerId) {
+		setData();
+	}, []);
+
+	useEffect(() => {
+		// when refreshing page
+		if (!isOnBreak && isEvenPunch && !stopWatchTimerId && !countdownTimerId) {
 			timeStart();
 			countdownTimeStart();
+		}
+		if (isOnBreak && !breakStopWatchTimerId) {
+			timeStart();
+			breakTimeStart();
 		}
 	}, [
 		countdownTimeStart,
 		timeStart,
-		punchIn,
+		breakTimeStart,
+		isEvenPunch,
 		countdownTimerId,
 		stopWatchTimerId,
+		isOnBreak,
+		breakStopWatchTimerId,
 	]);
-
-	useEffect(() => {
-		setData();
-	}, []);
 
 	return (
 		<div className="App">
 			<header className="App-header">
 				<RegularClock />
 				<br />
-				<div>{`Punch In: ${punchIn}`}</div>
+				<div>{`Punch In: ${isEvenPunch}`}</div>
 				<div>{`Punch In Time: ${
 					punchInTime?.toLocaleTimeString() || "-"
 				}`}</div>
@@ -347,12 +404,12 @@ function App() {
 					<span ref={countdown}>00:00:00</span>
 				</div>
 				<br />
-				{breakStart && (
-					<div>
-						<span>Break Time Elapsed: </span>
-						<span id="breakStopwatch">00:00:00</span>
-					</div>
-				)}
+
+				<div>
+					<span>Break Time Elapsed: </span>
+					<span ref={breakStopwatch}>00:00:00</span>
+				</div>
+
 				<br />
 				<div>{`Punch Out Time: ${
 					punchOutTime?.toLocaleTimeString() || "-"
@@ -360,21 +417,22 @@ function App() {
 				<div>{`Last Punch: ${lastPunch?.toLocaleTimeString() || "-"}`}</div>
 				<div>{`Punch count: ${punchCount}`}</div>
 				<br />
-				{punchIn && (
+				{isEvenPunch && (
 					<Button
 						onClick={startStopBreakTimer}
-						variant={punchIn ? "contained" : "outlined"}
+						variant={isEvenPunch ? "contained" : "outlined"}
 						color="warning"
 					>
-						{breakStart ? "Resume" : "Break"}
+						{isOnBreak ? "Resume" : "Break"}
 					</Button>
 				)}
 				<br />
 				<Button
 					onClick={startStopTimer}
-					variant={punchIn ? "contained" : "outlined"}
+					variant={isEvenPunch ? "contained" : "outlined"}
+					disabled={isOnBreak}
 				>
-					{punchIn ? "stop" : "start"}
+					{isEvenPunch ? "stop" : "start"}
 				</Button>
 				<br />
 				<Button
