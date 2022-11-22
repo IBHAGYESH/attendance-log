@@ -9,6 +9,36 @@ import Timer from "./components/Timer";
 import CountDownTimer from "./components/CountDownTimer";
 import RegularClock from "./components/RegularClock";
 
+if (!("Notification" in window)) {
+	console.log("This browser does not support desktop notification");
+} else {
+	Notification.requestPermission();
+}
+var notification;
+function showNotification() {
+	var options = {
+		body: "This is the body of the Notification",
+		icon: "https://images.pexels.com/photos/853168/pexels-photo-853168.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",
+		dir: "ltr",
+	};
+	notification = new Notification("Notification Demo", options);
+}
+
+// function showNoti() {
+// 	navigator.serviceWorker.register("service-worker.js");
+// 	Notification.requestPermission(function (result) {
+// 		if (result === "granted") {
+// 			navigator.serviceWorker.ready.then(function (registration) {
+// 				registration.showNotification("Notification with ServiceWorker");
+// 			});
+// 		}
+// 	});
+// }
+
+function closeNotification() {
+	notification.close();
+}
+
 let stopwatchMilliseconds = 0;
 let countdownMilliseconds = 0;
 
@@ -88,6 +118,7 @@ function App() {
 				("0" + dateStopwatchTimer.getUTCSeconds()).slice(-2);
 		}, 10);
 		setStopWatchTimerId(timer);
+		setpunchOutTime(null);
 	}, [stopWatchTimerId]);
 
 	const timePaused = useCallback(() => {
@@ -139,6 +170,9 @@ function App() {
 	const startStopTimer = useCallback(() => {
 		if (!isEvenPunch) {
 			// punch in
+
+			// showNotification();
+			// showNoti();
 			const punchInData = {};
 
 			setIsEvenPunch(!isEvenPunch);
@@ -390,31 +424,49 @@ function App() {
 				<RegularClock />
 				<br />
 				<div>{`Punch In: ${isEvenPunch}`}</div>
-				<div>{`Punch In Time: ${
-					punchInTime?.toLocaleTimeString() || "-"
-				}`}</div>
-				<div>{`Shift End Time: ${endTime?.toLocaleTimeString() || "-"}`}</div>
-				<br />
-				<div>
-					<span>Time Elapsed: </span>
-					<span ref={stopwatch}>00:00:00</span>
-				</div>
-				<div>
-					<span>Time Remaining: </span>
-					<span ref={countdown}>00:00:00</span>
-				</div>
-				<br />
+				{punchInTime && (
+					<>
+						<div>{`Punch In Time: ${
+							punchInTime?.toLocaleTimeString() || "-"
+						}`}</div>
+						<div>{`Shift End Time: ${
+							endTime?.toLocaleTimeString() || "-"
+						}`}</div>
 
-				<div>
-					<span>Break Time Elapsed: </span>
-					<span ref={breakStopwatch}>00:00:00</span>
-				</div>
+						<br />
+						<div>
+							<span>Time Elapsed: </span>
+							<span ref={stopwatch}>00:00:00</span>
+						</div>
 
-				<br />
-				<div>{`Punch Out Time: ${
-					punchOutTime?.toLocaleTimeString() || "-"
-				}`}</div>
-				<div>{`Last Punch: ${lastPunch?.toLocaleTimeString() || "-"}`}</div>
+						{!isOnBreak && (
+							<div>
+								<span>Time Remaining: </span>
+								<span ref={countdown}>00:00:00</span>
+							</div>
+						)}
+						<br />
+					</>
+				)}
+
+				{breakStopWatchTimerId && (
+					<div>
+						<span>Break Time Elapsed: </span>
+						<span ref={breakStopwatch}>00:00:00</span>
+						<br />
+					</div>
+				)}
+
+				{punchOutTime && (
+					<div>{`Punch Out Time: ${
+						punchOutTime?.toLocaleTimeString() || "-"
+					}`}</div>
+				)}
+
+				{lastPunch && (
+					<div>{`Last Punch: ${lastPunch?.toLocaleTimeString() || "-"}`}</div>
+				)}
+
 				<div>{`Punch count: ${punchCount}`}</div>
 				<br />
 				{isEvenPunch && (
@@ -435,18 +487,20 @@ function App() {
 					{isEvenPunch ? "stop" : "start"}
 				</Button>
 				<br />
-				<Button
-					onClick={() => {
-						localStorage.removeItem(
-							`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
-						);
-						window.location.reload();
-					}}
-					variant="contained"
-					color="error"
-				>
-					Reset
-				</Button>
+				{!isEvenPunch && (
+					<Button
+						onClick={() => {
+							localStorage.removeItem(
+								`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+							);
+							window.location.reload();
+						}}
+						variant="contained"
+						color="error"
+					>
+						Reset
+					</Button>
+				)}
 			</header>
 		</div>
 	);
