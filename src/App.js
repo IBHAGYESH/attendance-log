@@ -257,7 +257,7 @@ function App() {
 	const startStopBreakTimer = useCallback(() => {
 		if (!isOnBreak) {
 			// break start
-			const breakStartData = {
+			const breakData = {
 				...JSON.parse(
 					localStorage.getItem(
 						`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
@@ -266,20 +266,19 @@ function App() {
 			};
 
 			setIsOnBreak(!isOnBreak);
-			breakStartData.isOnBreak = !isOnBreak;
+			breakData.isOnBreak = !isOnBreak;
 
 			setLastPunch(new Date());
-			breakStartData.lastPunch = new Date();
+			breakData.lastPunch = new Date();
 
 			setPunchCount((state) => state + 1);
-			breakStartData.punchCount = punchCount + 1;
+			breakData.punchCount = punchCount + 1;
 
 			setBreakStartTime(new Date());
-			breakStartData.breakStartTime = new Date();
+			breakData.breakStartTime = new Date();
 
 			countdownTimePaused();
-			countdown.current.innerHTML = "00:00:00";
-			setCountDownTimer();
+			// countdown.current.innerHTML = "00:00:00";
 
 			setBreakStopwatchTimer();
 
@@ -292,7 +291,7 @@ function App() {
 			) {
 				localStorage.setItem(
 					`atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`,
-					JSON.stringify(breakStartData)
+					JSON.stringify(breakData)
 				);
 			}
 		} else {
@@ -338,10 +337,10 @@ function App() {
 			}
 
 			setBreakStartTime(null);
-			setBreakEndTime(null);
 
 			breakTimePaused();
-			breakStopwatch.current.innerHTML = "00:00:00";
+			// breakStopwatch.current.innerHTML = "00:00:00";
+
 			setBreakStopwatchTimer();
 
 			countdownTimeStart();
