@@ -1,13 +1,10 @@
 import { Box, Button, Stack } from "@mui/material";
 import RegularClock from "./components/RegularClock";
-import WorkTimeClock from "./components/WorkTimeClock";
-import BreakTimeClock from "./components/BreakTimeClock";
 import useClockTime from "../../hooks/useClockTime";
 import Meta from "./components/Meta";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { clearInterval, setInterval } from "worker-timers";
-import WorkTimeCountDownClock from "./components/WorkTimeCountDownClock";
-import ElapsedTimeClock from "./components/ElapsedTimeClock";
+import Clock from "./components/Clock";
 
 let elapsedMilliseconds = 0;
 
@@ -22,13 +19,22 @@ const Home = () => {
 
   const timerRef = useRef();
 
+  const saveLocalData = useCallback((data) => {
+    localStorage.setItem(data.localStorageKey, JSON.stringify(data));
+  }, []);
+
+  const getLocalData = useMemo(() => {
+    return JSON.parse(localStorage.getItem(clockTime.localStorageKey));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clockTime.lastToggleTime]);
+
   /**
    * @description start regular clock on app mount
    */
   useEffect(() => {
     if (!clockTime.startTime) {
+      console.log("starting regular clock");
       timerRef.current = setInterval(() => {
-        // console.clear();
         setClockTime((prevClockTime) => {
           return { ...prevClockTime, regularClock: new Date() };
         });
@@ -36,10 +42,41 @@ const Home = () => {
     }
   }, [clockTime.startTime, setClockTime]);
 
+  useEffect(() => {
+    if (
+      (clockTime?.localStorageKey &&
+        clockTime?.lastToggleTime < getLocalData?.lastToggleTime) ||
+      (clockTime?.localStorageKey && !getLocalData?.lastToggleTime)
+    ) {
+      console.log("saving local data");
+      saveLocalData(clockTime);
+    }
+  }, [
+    clockTime,
+    clockTime.lastToggleTime,
+    getLocalData?.lastToggleTime,
+    saveLocalData,
+  ]);
+
   const startWorkTimeClock = () => {
     if (timerRef.current) {
       // stop regular clock timer
       clearInterval(timerRef.current);
+    }
+
+    /**
+     * @description calculate countdown duration (current time - projectedFinishTime time)
+     */
+    if (!clockTime.startTime) {
+      workTimeCountdownMilliseconds = Math.abs(
+        new Date() -
+          new Date(
+            new Date()?.setHours(new Date()?.getHours() + clockTime.shiftHours)
+          )
+      );
+    }
+    if (clockTime.startTime && clockTime.finishTime) {
+      //TODO: add logic to calculate countdown timer when starting clock after stopping
     }
 
     setClockTime((prevClockTime) => {
@@ -51,19 +88,10 @@ const Home = () => {
             new Date()?.getHours() + prevClockTime.shiftHours
           )
         ),
+        lastToggleTime: prevClockTime.regularClock,
         finishTime: null, // when again starting after stopping working clock
       };
     });
-
-    /**
-     * @description calculate countdown duration (current time - projectedFinishTime time)
-     */
-    workTimeCountdownMilliseconds = Math.abs(
-      new Date() -
-        new Date(
-          new Date()?.setHours(new Date()?.getHours() + clockTime.shiftHours)
-        )
-    );
 
     timerRef.current = setInterval(() => {
       elapsedMilliseconds += 10;
@@ -110,8 +138,6 @@ const Home = () => {
   };
 
   const startBreakTimeClock = () => {
-    // workTimeCountdownMilliseconds = 0;
-
     // stop WorkClock timer
     clearInterval(timerRef.current);
 
@@ -139,6 +165,9 @@ const Home = () => {
   };
 
   const stopBreakTimeClock = () => {
+    // stop WorkClock timer
+    clearInterval(timerRef.current);
+
     /**
      * @description calculate countdown duration (WorkClock time - target time)
      */
@@ -146,14 +175,18 @@ const Home = () => {
       clockTime.projectedFinishTime - clockTime.lastToggleTime
     );
 
-    // stop WorkClock timer
-    clearInterval(timerRef.current);
-
     setClockTime((prevClockTime) => {
       return {
         ...prevClockTime,
         breakOn: false,
         lastToggleTime: prevClockTime.regularClock,
+        breaks: [
+          ...prevClockTime.breaks,
+          {
+            from: prevClockTime.lastToggleTime,
+            to: prevClockTime.regularClock,
+          },
+        ],
       };
     });
 
@@ -212,10 +245,10 @@ const Home = () => {
 
         {clockTime.workTime && (
           <>
-            <ElapsedTimeClock />
-            <WorkTimeClock />
-            <BreakTimeClock />
-            <WorkTimeCountDownClock />
+            <Clock title={"Elapsed Time"} type={"elapsedTime"} />
+            <Clock title={"Work Time"} type={"workTime"} />
+            <Clock title={"Break Time"} type={"breakTime"} />
+            <Clock title={"Remaining Work Time"} type={"workRemainingTime"} />
           </>
         )}
 

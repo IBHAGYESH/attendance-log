@@ -4,9 +4,10 @@ const ClockTimeContext = createContext({});
 
 export const ClockTimeProvider = ({ children }) => {
   const [clockTime, setClockTime] = useState({
+    localStorageKey: `x-app-ct-${new Date().toLocaleDateString()}`,
     regularClock: new Date(), // not stored in DB
     projectName: "TEST",
-    date: new Date().toDateString(),
+    date: new Date(),
     shiftHours: 1,
     /**
      *
@@ -28,8 +29,12 @@ export const ClockTimeProvider = ({ children }) => {
 
   useEffect(() => {
     // extract user data from token in cookie and set the auth context
-    if (localStorage.getItem("x-app-ct") && !clockTime.startTime) {
-      const data = JSON.parse(localStorage.getItem("x-app-ct"));
+    if (localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)) {
+      // console.log("local data exists");
+      const data = JSON.parse(
+        localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
+      );
+      // console.log("loaded local data", data);
       setClockTime({
         projectName: data.projectName,
         date: data.date,
@@ -52,7 +57,7 @@ export const ClockTimeProvider = ({ children }) => {
         breaks: data.breaks,
       });
     }
-  }, [clockTime]);
+  }, []);
 
   return (
     <ClockTimeContext.Provider value={{ clockTime, setClockTime }}>
