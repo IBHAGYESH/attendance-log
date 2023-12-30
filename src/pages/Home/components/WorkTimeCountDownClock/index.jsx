@@ -18,7 +18,7 @@ const WorkTimeCountDownClock = () => {
 
   return (
     <div>
-      <span>Time Remaining: </span>
+      <span>Work Time Remaining: </span>
       <span ref={countdown}>00:00:00</span>
     </div>
   );

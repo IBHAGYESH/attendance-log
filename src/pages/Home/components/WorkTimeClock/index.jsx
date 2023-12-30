@@ -18,7 +18,7 @@ const WorkTimeClock = () => {
 
   return (
     <div>
-      <span>Time Elapsed: </span>
+      <span>Work Time: </span>
       <span ref={stopwatch}>00:00:00</span>
     </div>
   );

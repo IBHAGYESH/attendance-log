@@ -12,13 +12,17 @@ export const ClockTimeProvider = ({ children }) => {
      *
      */
     startTime: null,
+    elapsedTime: null,
     projectedFinishTime: null, // [startTime, breakOn/breakTime]
     workTime: null,
     workRemainingTime: null,
+    lastToggleTime: null,
+    /**
+     *
+     */
+    breakOn: false, // [workTime, breakTime, projectedFinishTime]
     breakTime: null,
     finishTime: null,
-    totalTime: null,
-    breakOn: false, // [workTime, breakTime, projectedFinishTime]
     breaks: [],
   });
 
@@ -34,13 +38,17 @@ export const ClockTimeProvider = ({ children }) => {
          *
          */
         startTime: data.startTime,
+        elapsedTime: data.elapsedTime,
         projectedFinishTime: data.projectedFinishTime,
         workTime: data.workTime,
         workRemainingTime: data.workRemainingTime,
+        lastToggleTime: data.lastToggleTime,
+        /**
+         *
+         */
+        breakOn: data.breakOn,
         breakTime: data.breakTime,
         finishTime: data.finishTime,
-        totalTime: data.totalTime,
-        breakOn: data.breakOn,
         breaks: data.breaks,
       });
     }
