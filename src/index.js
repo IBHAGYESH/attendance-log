@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-// import App from "./App";
+import App from "./App";
 import Home from "./pages/Home";
 import { ClockTimeProvider } from "./context/ClockTimeProvider";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -16,6 +16,7 @@ root.render(
     <HelmetProvider>
       <ThemeProvider>
         <CssBaseline />
+        {/* <App /> */}
         <Home />
       </ThemeProvider>
     </HelmetProvider>

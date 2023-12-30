@@ -107,6 +107,11 @@ function App() {
       stopwatchMilliseconds += 10;
 
       let dateStopwatchTimer = new Date(stopwatchMilliseconds);
+      console.log(
+        dateStopwatchTimer.getUTCHours(),
+        dateStopwatchTimer.getUTCMinutes(),
+        dateStopwatchTimer.getUTCSeconds()
+      );
 
       stopwatch.current.innerHTML =
         ("0" + dateStopwatchTimer.getUTCHours()).slice(-2) +
@@ -171,25 +176,25 @@ function App() {
 
       // showNotification();
       // showNoti();
-      const punchInData = {};
+      // const punchInData = {};
 
-      setIsEvenPunch(!isEvenPunch);
-      punchInData.isEvenPunch = !isEvenPunch;
+      // setIsEvenPunch(!isEvenPunch);
+      // punchInData.isEvenPunch = !isEvenPunch;
 
-      setLastPunch(new Date());
-      punchInData.lastPunch = new Date();
+      // setLastPunch(new Date());
+      // punchInData.lastPunch = new Date();
 
       const getShiftEndTime = new Date();
       setEndTime(
         new Date(getShiftEndTime?.setHours(getShiftEndTime?.getHours() + 9))
       );
-      punchInData.shiftEndTime = getShiftEndTime;
+      // punchInData.shiftEndTime = getShiftEndTime;
 
-      setPunchCount((state) => state + 1);
-      punchInData.punchCount = punchCount + 1;
+      // setPunchCount((state) => state + 1);
+      // punchInData.punchCount = punchCount + 1;
 
-      setpunchInTime(new Date());
-      punchInData.punchInTime = new Date();
+      // setpunchInTime(new Date());
+      // punchInData.punchInTime = new Date();
 
       setStopwatchTimer(new Date());
       setCountDownTimer(Date.now(), getShiftEndTime);
@@ -197,16 +202,16 @@ function App() {
       timeStart();
       countdownTimeStart();
 
-      if (
-        !localStorage.getItem(
-          `atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
-        )
-      ) {
-        localStorage.setItem(
-          `atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`,
-          JSON.stringify(punchInData)
-        );
-      }
+      // if (
+      //   !localStorage.getItem(
+      //     `atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`
+      //   )
+      // ) {
+      //   localStorage.setItem(
+      //     `atl-${new Date().getDate()}-${new Date().getMonth()}-${new Date().getUTCFullYear()}`,
+      //     JSON.stringify(punchInData)
+      //   );
+      // }
     } else {
       // punch out
       const punchOutData = {
@@ -417,15 +422,15 @@ function App() {
 
   return (
     <div>
-      <RegularClock />
+      {/* <RegularClock /> */}
       <br />
       <div>{`Punch In: ${isEvenPunch}`}</div>
-      {punchInTime && (
+      {true && (
         <>
-          <div>{`Punch In Time: ${
+          {/* <div>{`Punch In Time: ${
             punchInTime?.toLocaleTimeString() || "-"
           }`}</div>
-          <div>{`Shift End Time: ${endTime?.toLocaleTimeString() || "-"}`}</div>
+          <div>{`Shift End Time: ${endTime?.toLocaleTimeString() || "-"}`}</div> */}
 
           <br />
           <div>
