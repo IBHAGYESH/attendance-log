@@ -6,12 +6,13 @@ import themes from "./themes";
 export const ThemeContext = createContext({});
 
 function synchronizeWithLocalStorage() {
+  const defaultTheme = "light"; // "light | dark"
   const storedTheme = localStorage.getItem("theme-mode");
   if (storedTheme) {
     return storedTheme;
   }
-  localStorage.setItem("theme-mode", "dark");
-  return "dark";
+  localStorage.setItem("theme-mode", defaultTheme);
+  return defaultTheme;
 }
 
 function CustomThemeProvider({ children }) {

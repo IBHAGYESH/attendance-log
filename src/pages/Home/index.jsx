@@ -380,7 +380,11 @@ const Home = () => {
         <Stack direction={"row"} width={"30%"} justifyContent={"space-around"}>
           <Button
             onClick={toggleWorkTimeClock}
-            variant={!clockTime.startTime ? "contained" : "outlined"}
+            variant={
+              clockTime.startTime && !clockTime.finishTime
+                ? "outlined"
+                : "contained"
+            }
             disabled={clockTime.breakOn}
           >
             {clockTime.startTime && !clockTime.finishTime ? "stop" : "start"}
