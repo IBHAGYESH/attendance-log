@@ -8,11 +8,11 @@ const Clock = ({ title, type }) => {
   useEffect(() => {
     if (clockTime[type]) {
       watch.current.innerHTML =
-        ("0" + clockTime[type].getUTCHours()).slice(-2) +
+        ("0" + clockTime[type]?.getUTCHours()).slice(-2) +
         ":" +
-        ("0" + clockTime[type].getUTCMinutes()).slice(-2) +
+        ("0" + clockTime[type]?.getUTCMinutes()).slice(-2) +
         ":" +
-        ("0" + clockTime[type].getUTCSeconds()).slice(-2);
+        ("0" + clockTime[type]?.getUTCSeconds()).slice(-2);
     }
   }, [clockTime, type]);
 

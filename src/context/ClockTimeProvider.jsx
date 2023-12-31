@@ -8,21 +8,25 @@ export const ClockTimeProvider = ({ children }) => {
     regularClock: new Date(), // not stored in DB
     projectName: "TEST",
     date: new Date(),
-    shiftHours: 0.5,
+    shiftHours: 1,
     /**
      *
      */
     startTime: null,
     elapsedTime: null,
+    elapsedMilliseconds: 0,
     projectedFinishTime: null, // [startTime, lastToggleTime]
     workTime: null,
+    workTimeMilliseconds: 0,
     workRemainingTime: null,
+    workTimeCountdownMilliseconds: 0,
     lastToggleTime: null,
     /**
      *
      */
     breakOn: false, // [workTime, breakTime, projectedFinishTime]
     breakTime: null,
+    breakTimeMilliseconds: 0,
     finishTime: null,
     breaks: [],
   });
