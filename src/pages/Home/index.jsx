@@ -1,9 +1,10 @@
 import { Box, Button, Stack } from "@mui/material";
-import RegularClock from "./components/RegularClock";
-import useClockTime from "../../hooks/useClockTime";
-import Meta from "./components/Meta";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { clearInterval, setInterval } from "worker-timers";
+
+import useClockTime from "../../hooks/useClockTime";
+import RegularClock from "./components/RegularClock";
+import Meta from "./components/Meta";
 import Clock from "./components/Clock";
 
 let elapsedMilliseconds = 0;
@@ -12,6 +13,19 @@ let workTimeMilliseconds = 0;
 let breakTimeMilliseconds = 0;
 
 let workTimeCountdownMilliseconds = 0;
+
+const generateClockData = (data) => {
+  if (!data) {
+    return "CALCULATING TIME...";
+  }
+  return (
+    ("0" + data?.getUTCHours()).slice(-2) +
+    ":" +
+    ("0" + data?.getUTCMinutes()).slice(-2) +
+    ":" +
+    ("0" + data?.getUTCSeconds()).slice(-2)
+  );
+};
 
 const Home = () => {
   const { clockTime, setClockTime } = useClockTime();
@@ -24,41 +38,47 @@ const Home = () => {
   }, []);
 
   const getLocalData = useMemo(() => {
-    return JSON.parse(localStorage.getItem(clockTime.localStorageKey));
+    if (clockTime.lastToggleTime) {
+      console.log("saving local data", clockTime);
+      return saveLocalData(clockTime);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clockTime.lastToggleTime]);
 
   useEffect(() => {
     // extract user data from token in cookie and set the auth context
     if (localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)) {
-      // console.log("local data exists");
+      console.log("local data exists");
       const data = JSON.parse(
         localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
       );
-      // console.log("loaded local data", data);
-      setClockTime({
-        projectName: data.projectName,
-        date: data.date,
-        shiftHours: data.shiftHours,
-        /**
-         *
-         */
-        startTime: data.startTime,
-        elapsedTime: data.elapsedTime,
-        projectedFinishTime: data.projectedFinishTime,
-        workTime: data.workTime,
-        workRemainingTime: data.workRemainingTime,
-        lastToggleTime: data.lastToggleTime,
-        /**
-         *
-         */
-        breakOn: data.breakOn,
-        breakTime: data.breakTime,
-        finishTime: data.finishTime,
-        breaks: data.breaks,
+      console.log("loaded local data", data);
+      setClockTime((prevClockTime) => {
+        return {
+          ...prevClockTime,
+          projectName: data.projectName,
+          date: data.date,
+          shiftHours: data.shiftHours,
+          /**
+           *
+           */
+          startTime: data.startTime,
+          elapsedTime: data.elapsedTime,
+          projectedFinishTime: data.projectedFinishTime,
+          workTime: data.workTime,
+          workRemainingTime: data.workRemainingTime,
+          lastToggleTime: data.lastToggleTime,
+          /**
+           *
+           */
+          breakOn: data.breakOn,
+          breakTime: data.breakTime,
+          finishTime: data.finishTime,
+          breaks: data.breaks,
+        };
       });
     }
-  }, []);
+  }, [setClockTime]);
 
   /**
    * @description start regular clock on app mount
@@ -70,25 +90,9 @@ const Home = () => {
         setClockTime((prevClockTime) => {
           return { ...prevClockTime, regularClock: new Date() };
         });
-      }, 10);
+      }, 1 * 1000);
     }
   }, [clockTime.startTime, setClockTime]);
-
-  useEffect(() => {
-    if (
-      (clockTime?.localStorageKey &&
-        clockTime?.lastToggleTime < getLocalData?.lastToggleTime) ||
-      (clockTime?.localStorageKey && !getLocalData?.lastToggleTime)
-    ) {
-      console.log("saving local data");
-      saveLocalData(clockTime);
-    }
-  }, [
-    clockTime,
-    clockTime.lastToggleTime,
-    getLocalData?.lastToggleTime,
-    saveLocalData,
-  ]);
 
   const startWorkTimeClock = () => {
     if (timerRef.current) {
@@ -126,9 +130,9 @@ const Home = () => {
     });
 
     timerRef.current = setInterval(() => {
-      elapsedMilliseconds += 10;
-      workTimeMilliseconds += 10;
-      workTimeCountdownMilliseconds -= 10;
+      elapsedMilliseconds += 1000;
+      workTimeMilliseconds += 1000;
+      workTimeCountdownMilliseconds -= 1000;
       const newTime = new Date();
       setClockTime((prevClockTime) => {
         return {
@@ -139,7 +143,7 @@ const Home = () => {
           workRemainingTime: new Date(workTimeCountdownMilliseconds),
         };
       });
-    }, 10);
+    }, 1 * 1000);
   };
 
   const stopWorkTimeClock = () => {
@@ -156,6 +160,13 @@ const Home = () => {
         finishTime: prevClockTime.regularClock,
       };
     });
+
+    console.log("starting regular clock");
+    timerRef.current = setInterval(() => {
+      setClockTime((prevClockTime) => {
+        return { ...prevClockTime, regularClock: new Date() };
+      });
+    }, 1 * 1000);
   };
 
   /**
@@ -182,8 +193,8 @@ const Home = () => {
     });
 
     timerRef.current = setInterval(() => {
-      elapsedMilliseconds += 10;
-      breakTimeMilliseconds += 10;
+      elapsedMilliseconds += 1000;
+      breakTimeMilliseconds += 1000;
       const newTime = new Date();
       setClockTime((prevClockTime) => {
         return {
@@ -193,7 +204,7 @@ const Home = () => {
           breakTime: new Date(breakTimeMilliseconds),
         };
       });
-    }, 10);
+    }, 1 * 1000);
   };
 
   const stopBreakTimeClock = () => {
@@ -223,9 +234,9 @@ const Home = () => {
     });
 
     timerRef.current = setInterval(() => {
-      elapsedMilliseconds += 10;
-      workTimeMilliseconds += 10;
-      workTimeCountdownMilliseconds -= 10;
+      elapsedMilliseconds += 1000;
+      workTimeMilliseconds += 1000;
+      workTimeCountdownMilliseconds -= 1000;
       const newTime = new Date();
       setClockTime((prevClockTime) => {
         return {
@@ -236,7 +247,7 @@ const Home = () => {
           workRemainingTime: new Date(workTimeCountdownMilliseconds),
         };
       });
-    }, 10);
+    }, 1 * 1000);
   };
 
   /**
@@ -252,21 +263,13 @@ const Home = () => {
 
   const title =
     clockTime.startTime && clockTime.breakOn
-      ? `PROJECT NAME | ${
-          ("0" + clockTime.breakTime?.getUTCHours()).slice(-2) +
-          ":" +
-          ("0" + clockTime.breakTime?.getUTCMinutes()).slice(-2) +
-          ":" +
-          ("0" + clockTime.breakTime?.getUTCSeconds()).slice(-2)
-        }`
+      ? `${clockTime.projectName} | BREAK | ${generateClockData(
+          clockTime?.breakTime
+        )}`
       : clockTime.startTime
-      ? `PROJECT NAME | ${
-          ("0" + clockTime.workRemainingTime?.getUTCHours()).slice(-2) +
-          ":" +
-          ("0" + clockTime.workRemainingTime?.getUTCMinutes()).slice(-2) +
-          ":" +
-          ("0" + clockTime.workRemainingTime?.getUTCSeconds()).slice(-2)
-        }`
+      ? `${clockTime.projectName} | ${generateClockData(
+          clockTime?.workRemainingTime
+        )}`
       : `CLOCK | ${clockTime.regularClock?.toLocaleTimeString()}`;
 
   return (

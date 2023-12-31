@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useState } from "react";
 
 const ClockTimeContext = createContext({});
 
@@ -8,13 +8,13 @@ export const ClockTimeProvider = ({ children }) => {
     regularClock: new Date(), // not stored in DB
     projectName: "TEST",
     date: new Date(),
-    shiftHours: 1,
+    shiftHours: 0.5,
     /**
      *
      */
     startTime: null,
     elapsedTime: null,
-    projectedFinishTime: null, // [startTime, breakOn/breakTime]
+    projectedFinishTime: null, // [startTime, lastToggleTime]
     workTime: null,
     workRemainingTime: null,
     lastToggleTime: null,
