@@ -6,11 +6,13 @@ import useClockTime from "../../hooks/useClockTime";
 import RegularClock from "./components/RegularClock";
 import Meta from "./components/Meta";
 import Clock from "./components/Clock";
+import useTheme from "../../hooks/useTheme";
 
 let elapsedMilliseconds = 0;
 
 let workTimeMilliseconds = 0;
 let breakTimeMilliseconds = 0;
+let lastBreakTimeMilliseconds = 0;
 
 let workTimeCountdownMilliseconds = 0;
 
@@ -29,7 +31,8 @@ const generateClockData = (data) => {
 
 const Home = () => {
   const { clockTime, setClockTime } = useClockTime();
-  // console.log(clockTime, "::::");
+  const [theme, toggle] = useTheme();
+  // console.log(clockTime.projectedFinishTime, "::::");
 
   const timerRef = useRef();
 
@@ -61,11 +64,29 @@ const Home = () => {
       );
       // console.log("loaded local data", data);
       setClockTime((prevClockTime) => {
+        let projectedFinishTime;
+        if (prevClockTime.finishTime) {
+          //TODO: calculate the new projected score if work clock was stopped before
+          // add the break time
+          // add the work time
+          projectedFinishTime = new Date(
+            new Date()?.setMinutes(
+              new Date()?.getMinutes() + prevClockTime.shiftMinutes
+            )
+          );
+        } else {
+          projectedFinishTime = new Date(
+            new Date()?.setMinutes(
+              new Date()?.getMinutes() + prevClockTime.shiftMinutes
+            )
+          );
+        }
+
         return {
           ...prevClockTime,
           projectName: data.projectName,
           date: data.date,
-          shiftHours: data.shiftHours,
+          shiftMinutes: data.shiftMinutes,
           /**
            *
            */
@@ -73,7 +94,7 @@ const Home = () => {
           elapsedTime: data.elapsedTime ? new Date(data.elapsedTime) : null,
           elapsedMilliseconds: data.elapsedMilliseconds,
           projectedFinishTime: data.projectedFinishTime
-            ? new Date(data.projectedFinishTime)
+            ? new Date(projectedFinishTime)
             : null,
           workTime: data.workTime ? new Date(data.workTime) : null,
           workTimeMilliseconds: data.workTimeMilliseconds,
@@ -90,6 +111,7 @@ const Home = () => {
           breakOn: data.breakOn,
           breakTime: data.breakTime ? new Date(data.breakTime) : null,
           breakTimeMilliseconds: data.breakTimeMilliseconds,
+          lastBreakTimeMilliseconds: data.lastBreakTimeMilliseconds,
           finishTime: data.finishTime ? new Date(data.finishTime) : null,
           breaks: data.breaks,
         };
@@ -99,6 +121,7 @@ const Home = () => {
 
       workTimeMilliseconds = data.workTimeMilliseconds;
       breakTimeMilliseconds = data.breakTimeMilliseconds;
+      lastBreakTimeMilliseconds = data.lastBreakTimeMilliseconds;
 
       workTimeCountdownMilliseconds = data.workTimeCountdownMilliseconds;
 
@@ -114,6 +137,7 @@ const Home = () => {
         timerRef.current = setInterval(() => {
           elapsedMilliseconds += 1000;
           breakTimeMilliseconds += 1000;
+          lastBreakTimeMilliseconds += 1000;
           const newTime = new Date();
           setClockTime((prevClockTime) => {
             return {
@@ -126,32 +150,35 @@ const Home = () => {
               elapsedMilliseconds: elapsedMilliseconds,
               breakTime: new Date(breakTimeMilliseconds),
               breakTimeMilliseconds: breakTimeMilliseconds,
+              lastBreakTimeMilliseconds: lastBreakTimeMilliseconds,
             };
           });
         }, 1 * 1000);
       } else {
-        // console.log("starting work clock - useEffect");
-        timerRef.current = setInterval(() => {
-          elapsedMilliseconds += 1000;
-          workTimeMilliseconds += 1000;
-          workTimeCountdownMilliseconds -= 1000;
-          const newTime = new Date();
-          setClockTime((prevClockTime) => {
-            return {
-              /**
-               * startWorkTimeClock Flow
-               */
-              ...prevClockTime,
-              regularClock: newTime,
-              elapsedTime: new Date(elapsedMilliseconds),
-              elapsedMilliseconds: elapsedMilliseconds,
-              workTime: new Date(workTimeMilliseconds),
-              workTimeMilliseconds: workTimeMilliseconds,
-              workRemainingTime: new Date(workTimeCountdownMilliseconds),
-              workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
-            };
-          });
-        }, 1 * 1000);
+        if (!data.finishTime) {
+          // console.log("starting work clock - useEffect");
+          timerRef.current = setInterval(() => {
+            elapsedMilliseconds += 1000;
+            workTimeMilliseconds += 1000;
+            workTimeCountdownMilliseconds -= 1000;
+            const newTime = new Date();
+            setClockTime((prevClockTime) => {
+              return {
+                /**
+                 * startWorkTimeClock Flow
+                 */
+                ...prevClockTime,
+                regularClock: newTime,
+                elapsedTime: new Date(elapsedMilliseconds),
+                elapsedMilliseconds: elapsedMilliseconds,
+                workTime: new Date(workTimeMilliseconds),
+                workTimeMilliseconds: workTimeMilliseconds,
+                workRemainingTime: new Date(workTimeCountdownMilliseconds),
+                workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
+              };
+            });
+          }, 1 * 1000);
+        }
       }
     }
   }, [setClockTime]);
@@ -184,20 +211,35 @@ const Home = () => {
       workTimeCountdownMilliseconds = Math.abs(
         new Date() -
           new Date(
-            new Date()?.setHours(new Date()?.getHours() + clockTime.shiftHours)
+            new Date()?.setMinutes(
+              new Date()?.getMinutes() + clockTime.shiftMinutes
+            )
           )
       );
     }
 
     setClockTime((prevClockTime) => {
+      let projectedFinishTime;
+      if (prevClockTime.finishTime) {
+        //TODO: calculate the new projected score if work clock was stopped before
+        // add the break time
+        // add the work time
+        projectedFinishTime = new Date(
+          new Date()?.setMinutes(
+            new Date()?.getMinutes() + prevClockTime.shiftMinutes
+          )
+        );
+      } else {
+        projectedFinishTime = new Date(
+          new Date()?.setMinutes(
+            new Date()?.getMinutes() + prevClockTime.shiftMinutes
+          )
+        );
+      }
       return {
         ...prevClockTime,
         startTime: prevClockTime.regularClock,
-        projectedFinishTime: new Date(
-          new Date()?.setHours(
-            new Date()?.getHours() + prevClockTime.shiftHours
-          )
-        ),
+        projectedFinishTime: projectedFinishTime,
         lastToggleTime: prevClockTime.regularClock,
         finishTime: null, // when again starting after stopping working clock
       };
@@ -275,6 +317,7 @@ const Home = () => {
     timerRef.current = setInterval(() => {
       elapsedMilliseconds += 1000;
       breakTimeMilliseconds += 1000;
+      lastBreakTimeMilliseconds += 1000;
       const newTime = new Date();
       setClockTime((prevClockTime) => {
         return {
@@ -284,13 +327,14 @@ const Home = () => {
           elapsedMilliseconds: elapsedMilliseconds,
           breakTime: new Date(breakTimeMilliseconds),
           breakTimeMilliseconds: breakTimeMilliseconds,
+          lastBreakTimeMilliseconds: lastBreakTimeMilliseconds,
         };
       });
     }, 1 * 1000);
   };
 
   const stopBreakTimeClock = () => {
-    // stop breack clock timer
+    // stop break clock timer
     // console.log("stopping break clock timer");
     clearInterval(timerRef.current);
 
@@ -302,9 +346,23 @@ const Home = () => {
     );
 
     setClockTime((prevClockTime) => {
+      /**
+       * @description calculate the new projected finish time with break time added
+       */
+      const newProjectedFinishTime = new Date(
+        prevClockTime.projectedFinishTime?.setSeconds(
+          prevClockTime.projectedFinishTime?.getSeconds() +
+            lastBreakTimeMilliseconds / 1000
+        )
+      );
+
+      lastBreakTimeMilliseconds = 0;
+
       return {
         ...prevClockTime,
         breakOn: false,
+        lastBreakTimeMilliseconds: 0,
+        projectedFinishTime: newProjectedFinishTime,
         lastToggleTime: prevClockTime.regularClock,
         breaks: [
           ...prevClockTime.breaks,
@@ -374,7 +432,9 @@ const Home = () => {
           </>
         )}
 
-        {clockTime.startTime && !clockTime.breakOn && <></>}
+        {clockTime.startTime && !clockTime.breakOn && (
+          <>{`Your shift ends on: ${clockTime.projectedFinishTime.toLocaleTimeString()}`}</>
+        )}
 
         <br />
         <Stack direction={"row"} width={"30%"} justifyContent={"space-around"}>
@@ -400,6 +460,15 @@ const Home = () => {
             {clockTime.breakOn ? "break stop" : "break start"}
           </Button>
         </Stack>
+        <br />
+        <Button
+          onClick={() => {
+            toggle();
+          }}
+          variant={"contained"}
+        >
+          {theme === "light" ? "DARK" : "LIGHT"}
+        </Button>
       </Stack>
     </Box>
   );

@@ -8,7 +8,7 @@ export const ClockTimeProvider = ({ children }) => {
     regularClock: new Date(), // not stored in DB
     projectName: "TEST",
     date: new Date(),
-    shiftHours: 1,
+    shiftMinutes: 510,
     /**
      *
      */

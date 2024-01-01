@@ -6,7 +6,7 @@ import themes from "./themes";
 export const ThemeContext = createContext({});
 
 function synchronizeWithLocalStorage() {
-  const defaultTheme = "light"; // "light | dark"
+  const defaultTheme = "dark"; // "light | dark"
   const storedTheme = localStorage.getItem("theme-mode");
   if (storedTheme) {
     return storedTheme;
