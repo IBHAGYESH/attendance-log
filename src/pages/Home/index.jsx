@@ -49,10 +49,10 @@ const Home = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     clockTime.lastToggleTime,
-    clockTime.elapsedMilliseconds,
-    clockTime.workTimeMilliseconds,
-    clockTime.breakTimeMilliseconds,
-    clockTime.workTimeCountdownMilliseconds,
+    // clockTime.elapsedMilliseconds,
+    // clockTime.workTimeMilliseconds,
+    // clockTime.breakTimeMilliseconds,
+    // clockTime.workTimeCountdownMilliseconds,
   ]);
 
   useEffect(() => {
@@ -91,17 +91,17 @@ const Home = () => {
            *
            */
           startTime: data.startTime ? new Date(data.startTime) : null,
-          elapsedTime: data.elapsedTime ? new Date(data.elapsedTime) : null,
-          elapsedMilliseconds: data.elapsedMilliseconds,
+          elapsedTime: data.elapsedTime ? new Date(data.elapsedTime) : null, //
+          elapsedMilliseconds: data.elapsedMilliseconds, //
           projectedFinishTime: data.projectedFinishTime
             ? new Date(projectedFinishTime)
             : null,
-          workTime: data.workTime ? new Date(data.workTime) : null,
-          workTimeMilliseconds: data.workTimeMilliseconds,
+          workTime: data.workTime ? new Date(data.workTime) : null, //
+          workTimeMilliseconds: data.workTimeMilliseconds, //
           workRemainingTime: data.workRemainingTime
             ? new Date(data.workRemainingTime)
-            : null,
-          workTimeCountdownMilliseconds: data.workTimeCountdownMilliseconds,
+            : null, //
+          workTimeCountdownMilliseconds: data.workTimeCountdownMilliseconds, //
           lastToggleTime: data.lastToggleTime
             ? new Date(data.lastToggleTime)
             : null,
@@ -109,9 +109,9 @@ const Home = () => {
            *
            */
           breakOn: data.breakOn,
-          breakTime: data.breakTime ? new Date(data.breakTime) : null,
-          breakTimeMilliseconds: data.breakTimeMilliseconds,
-          lastBreakTimeMilliseconds: data.lastBreakTimeMilliseconds,
+          breakTime: data.breakTime ? new Date(data.breakTime) : null, //
+          breakTimeMilliseconds: data.breakTimeMilliseconds, //
+          lastBreakTimeMilliseconds: data.lastBreakTimeMilliseconds, //
           finishTime: data.finishTime ? new Date(data.finishTime) : null,
           breaks: data.breaks,
         };
@@ -433,7 +433,7 @@ const Home = () => {
         )}
 
         {clockTime.startTime && !clockTime.breakOn && (
-          <>{`Your shift ends on: ${clockTime.projectedFinishTime.toLocaleTimeString()}`}</>
+          <>{`Your shift ends on: ${clockTime.projectedFinishTime?.toLocaleTimeString()}`}</>
         )}
 
         <br />
