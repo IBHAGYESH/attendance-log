@@ -4,31 +4,38 @@ const ClockTimeContext = createContext({});
 
 export const ClockTimeProvider = ({ children }) => {
   const [clockTime, setClockTime] = useState({
-    localStorageKey: `x-app-ct-${new Date().toLocaleDateString()}`,
     regularClock: new Date(), // not stored in DB
-    projectName: "TEST",
-    date: new Date(),
-    shiftMinutes: 510,
     /**
      *
      */
-    startTime: null,
-    elapsedTime: null,
-    elapsedMilliseconds: 0,
-    projectedFinishTime: null, // [startTime, lastToggleTime]
-    workTime: null,
-    workTimeMilliseconds: 0,
-    workRemainingTime: null,
-    workTimeCountdownMilliseconds: 0,
-    lastToggleTime: null,
+    localStorageKey: `x-app-ct-${new Date().toLocaleDateString()}`, // local storage key where the data will be stored
+    /**
+     *
+     */
+    projectName: "TEST", // project name
+    date: new Date(), // current date
+    shiftMinutes: 1, // target runtime
+    /**
+     *
+     */
+    startTime: null, // work clock start stamp
+    elapsedTime: null, // for showing forward timer [total time]
+    elapsedMilliseconds: 0, // forward timer milliseconds [total time]
+    projectedFinishTime: null, // [lastToggleTime]
+    workTime: null, // for showing forward timer [work time]
+    workTimeMilliseconds: 0, // forward timer milliseconds [work time]
+    workRemainingTime: null, // for showing backward timer [remaining work time]
+    workTimeCountdownMilliseconds: 0, // backward timer milliseconds [remaining work time]
+    lastToggleTime: null, // last clock toggle stamp
     /**
      *
      */
     breakOn: false, // [workTime, breakTime, projectedFinishTime]
-    breakTime: null,
-    breakTimeMilliseconds: 0,
-    finishTime: null,
-    breaks: [],
+    breakTime: null, // for showing forward timer [break time]
+    breakTimeMilliseconds: 0, // forward timer milliseconds [break time]
+    lastBreakTimeMilliseconds: 0, // for storing last break time forward timer milliseconds
+    finishTime: null, // work clock finish stamp
+    breaks: [], // record of clock toggle stamps
   });
 
   return (

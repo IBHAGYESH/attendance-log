@@ -64,26 +64,11 @@ const Home = () => {
       );
       // console.log("loaded local data", data);
       setClockTime((prevClockTime) => {
-        let projectedFinishTime;
-        if (prevClockTime.finishTime) {
-          //TODO: calculate the new projected score if work clock was stopped before
-          // add the break time
-          // add the work time
-          projectedFinishTime = new Date(
-            new Date()?.setMinutes(
-              new Date()?.getMinutes() + prevClockTime.shiftMinutes
-            )
-          );
-        } else {
-          projectedFinishTime = new Date(
-            new Date()?.setMinutes(
-              new Date()?.getMinutes() + prevClockTime.shiftMinutes
-            )
-          );
-        }
-
         return {
           ...prevClockTime,
+          /**
+           *
+           */
           projectName: data.projectName,
           date: data.date,
           shiftMinutes: data.shiftMinutes,
@@ -94,7 +79,7 @@ const Home = () => {
           elapsedTime: data.elapsedTime ? new Date(data.elapsedTime) : null, //
           elapsedMilliseconds: data.elapsedMilliseconds, //
           projectedFinishTime: data.projectedFinishTime
-            ? new Date(projectedFinishTime)
+            ? new Date(data.projectedFinishTime)
             : null,
           workTime: data.workTime ? new Date(data.workTime) : null, //
           workTimeMilliseconds: data.workTimeMilliseconds, //
@@ -196,6 +181,20 @@ const Home = () => {
       }, 1 * 1000);
     }
   }, [setClockTime]);
+
+  /**
+   * @description start overtime clock when target runtime ends
+   */
+  // useEffect(() => {
+  //   if (!timerRef.current) {
+  //     // console.log("starting regular clock - useEffect");
+  //     timerRef.current = setInterval(() => {
+  //       setClockTime((prevClockTime) => {
+  //         return { ...prevClockTime, regularClock: new Date() };
+  //       });
+  //     }, 1 * 1000);
+  //   }
+  // }, [setClockTime]);
 
   const startWorkTimeClock = () => {
     if (timerRef.current) {
@@ -468,6 +467,17 @@ const Home = () => {
           variant={"contained"}
         >
           {theme === "light" ? "DARK" : "LIGHT"}
+        </Button>
+        <br />
+        <Button
+          color="warning"
+          onClick={() => {
+            localStorage.clear();
+            window.location.reload();
+          }}
+          variant={"contained"}
+        >
+          RESET
         </Button>
       </Stack>
     </Box>

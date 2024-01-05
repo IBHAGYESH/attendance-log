@@ -1,12 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
+// import App from "./App";
 import Home from "./pages/Home";
 import { ClockTimeProvider } from "./context/ClockTimeProvider";
 import CssBaseline from "@mui/material/CssBaseline";
 
 import reportWebVitals from "./reportWebVitals";
-import ThemeProvider from "./theme/Provider";
+import ThemeProvider from "./context/ThemeProvider";
 import { HelmetProvider } from "react-helmet-async";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));

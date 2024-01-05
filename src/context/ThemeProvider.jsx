@@ -1,7 +1,7 @@
 import React, { createContext, useState } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 
-import themes from "./themes";
+import themes from "../theme/themes";
 
 export const ThemeContext = createContext({});
 

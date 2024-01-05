@@ -1,5 +1,5 @@
 import { useEffect, useContext } from "react";
-import { ThemeContext } from "../theme/Provider";
+import { ThemeContext } from "../context/ThemeProvider";
 
 function useTheme() {
   const { theme, setTheme } = useContext(ThemeContext);
