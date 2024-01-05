@@ -73,7 +73,7 @@ const calculateDataDifference = (data) => {
     lastBreakTimeMilliseconds,
   };
 
-  console.log(recapeData, "::calculateDataDifference");
+  // console.log(recapeData, "::calculateDataDifference");
 
   return recapeData;
 };
@@ -111,7 +111,7 @@ const Home = () => {
       const data = JSON.parse(
         localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
       );
-      console.log("loaded local data", data);
+      // console.log("loaded local data", data);
       const recapeData = calculateDataDifference(data);
       setClockTime((prevClockTime) => {
         return {
@@ -249,10 +249,10 @@ const Home = () => {
     if (clockTime.startTime && workTimeCountdownMilliseconds === 0) {
       if (timerRef.current) {
         // stop regular clock timer
-        console.log("stopping regular clock timer");
+        // console.log("stopping regular clock timer");
         clearInterval(timerRef.current);
       }
-      console.log("starting overtime clock - useEffect");
+      // console.log("starting overtime clock - useEffect");
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
         workTimeMilliseconds += 1000;
@@ -551,7 +551,7 @@ const Home = () => {
           {theme === "light" ? "DARK" : "LIGHT"}
         </Button>
         <br />
-        <Button
+        {/* <Button
           color="warning"
           onClick={() => {
             localStorage.clear();
@@ -560,7 +560,7 @@ const Home = () => {
           variant={"contained"}
         >
           RESET
-        </Button>
+        </Button> */}
       </Stack>
     </Box>
   );
