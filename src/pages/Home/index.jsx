@@ -54,6 +54,13 @@ const calculateDataDifference = (data) => {
 
   // break time
   let breakTimeMilliseconds;
+  if (data.breakOn) {
+    breakTimeMilliseconds =
+      data.breakTimeMilliseconds +
+      Math.abs(currentTime - new Date(data.lastToggleTime));
+  } else {
+    breakTimeMilliseconds = data.breakTimeMilliseconds;
+  }
 
   // last break time
   let lastBreakTimeMilliseconds;
@@ -142,8 +149,10 @@ const Home = () => {
            *
            */
           breakOn: data.breakOn,
-          breakTime: data.breakTime ? new Date(data.breakTime) : null, //
-          breakTimeMilliseconds: recapeData.breakTimeMilliseconds, //
+          breakTime: data.breakTime
+            ? new Date(recapeData.breakTimeMilliseconds)
+            : null,
+          breakTimeMilliseconds: recapeData.breakTimeMilliseconds,
           lastBreakTimeMilliseconds: recapeData.lastBreakTimeMilliseconds, //
           finishTime: data.finishTime ? new Date(data.finishTime) : null,
           breaks: data.breaks,
@@ -153,7 +162,7 @@ const Home = () => {
       elapsedMilliseconds = recapeData.elapsedMilliseconds;
 
       workTimeMilliseconds = recapeData.workTimeMilliseconds;
-      breakTimeMilliseconds = data.breakTimeMilliseconds;
+      breakTimeMilliseconds = recapeData.breakTimeMilliseconds;
       lastBreakTimeMilliseconds = data.lastBreakTimeMilliseconds;
 
       workTimeCountdownMilliseconds = data.workTimeCountdownMilliseconds;
