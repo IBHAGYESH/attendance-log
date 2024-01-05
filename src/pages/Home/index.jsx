@@ -41,6 +41,13 @@ const calculateDataDifference = (data) => {
 
   // work time
   let workTimeMilliseconds;
+  if (data.breakOn) {
+    workTimeMilliseconds = data.workTimeMilliseconds;
+  } else {
+    workTimeMilliseconds =
+      data.workTimeMilliseconds +
+      Math.abs(currentTime - new Date(data.lastToggleTime));
+  }
 
   // work remaining time
   let workTimeCountdownMilliseconds;
@@ -119,7 +126,9 @@ const Home = () => {
           projectedFinishTime: data.projectedFinishTime
             ? new Date(data.projectedFinishTime)
             : null,
-          workTime: data.workTime ? new Date(data.workTime) : null, //
+          workTime: data.workTime
+            ? new Date(recapeData.workTimeMilliseconds)
+            : null, //
           workTimeMilliseconds: recapeData.workTimeMilliseconds, //
           workRemainingTime: data.workRemainingTime
             ? new Date(data.workRemainingTime)
@@ -143,7 +152,7 @@ const Home = () => {
 
       elapsedMilliseconds = recapeData.elapsedMilliseconds;
 
-      workTimeMilliseconds = data.workTimeMilliseconds;
+      workTimeMilliseconds = recapeData.workTimeMilliseconds;
       breakTimeMilliseconds = data.breakTimeMilliseconds;
       lastBreakTimeMilliseconds = data.lastBreakTimeMilliseconds;
 
