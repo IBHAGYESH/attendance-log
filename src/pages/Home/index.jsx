@@ -37,6 +37,7 @@ const calculateDataDifference = (data) => {
    */
   // elapsed time
   let elapsedMilliseconds;
+  elapsedMilliseconds = Math.abs(currentTime - new Date(data.startTime));
 
   // work time
   let workTimeMilliseconds;
@@ -47,11 +48,15 @@ const calculateDataDifference = (data) => {
   // break time
   let breakTimeMilliseconds;
 
+  // last break time
+  let lastBreakTimeMilliseconds;
+
   const recapeData = {
     elapsedMilliseconds,
     workTimeMilliseconds,
     workTimeCountdownMilliseconds,
     breakTimeMilliseconds,
+    lastBreakTimeMilliseconds,
   };
 
   console.log(recapeData, "::calculateDataDifference");
@@ -92,7 +97,7 @@ const Home = () => {
       const data = JSON.parse(
         localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
       );
-      // console.log("loaded local data", data);
+      console.log("loaded local data", data);
       const recapeData = calculateDataDifference(data);
       setClockTime((prevClockTime) => {
         return {
@@ -107,17 +112,20 @@ const Home = () => {
            *
            */
           startTime: data.startTime ? new Date(data.startTime) : null,
-          elapsedTime: data.elapsedTime ? new Date(data.elapsedTime) : null, //
-          elapsedMilliseconds: data.elapsedMilliseconds, //
+          elapsedTime: data.elapsedTime
+            ? new Date(recapeData.elapsedMilliseconds)
+            : null,
+          elapsedMilliseconds: recapeData.elapsedMilliseconds,
           projectedFinishTime: data.projectedFinishTime
             ? new Date(data.projectedFinishTime)
             : null,
           workTime: data.workTime ? new Date(data.workTime) : null, //
-          workTimeMilliseconds: data.workTimeMilliseconds, //
+          workTimeMilliseconds: recapeData.workTimeMilliseconds, //
           workRemainingTime: data.workRemainingTime
             ? new Date(data.workRemainingTime)
             : null, //
-          workTimeCountdownMilliseconds: data.workTimeCountdownMilliseconds, //
+          workTimeCountdownMilliseconds:
+            recapeData.workTimeCountdownMilliseconds, //
           lastToggleTime: data.lastToggleTime
             ? new Date(data.lastToggleTime)
             : null,
@@ -126,14 +134,14 @@ const Home = () => {
            */
           breakOn: data.breakOn,
           breakTime: data.breakTime ? new Date(data.breakTime) : null, //
-          breakTimeMilliseconds: data.breakTimeMilliseconds, //
-          lastBreakTimeMilliseconds: data.lastBreakTimeMilliseconds, //
+          breakTimeMilliseconds: recapeData.breakTimeMilliseconds, //
+          lastBreakTimeMilliseconds: recapeData.lastBreakTimeMilliseconds, //
           finishTime: data.finishTime ? new Date(data.finishTime) : null,
           breaks: data.breaks,
         };
       });
 
-      elapsedMilliseconds = data.elapsedMilliseconds;
+      elapsedMilliseconds = recapeData.elapsedMilliseconds;
 
       workTimeMilliseconds = data.workTimeMilliseconds;
       breakTimeMilliseconds = data.breakTimeMilliseconds;
