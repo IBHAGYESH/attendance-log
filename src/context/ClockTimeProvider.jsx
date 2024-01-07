@@ -14,7 +14,7 @@ export const ClockTimeProvider = ({ children }) => {
      */
     projectName: "TEST", // project name
     date: new Date(), // current date
-    shiftMinutes: 1, // target runtime
+    shiftMinutes: 510, // target runtime
     /**
      *
      */
@@ -36,6 +36,11 @@ export const ClockTimeProvider = ({ children }) => {
     lastBreakTimeMilliseconds: 0, // for storing last break time forward timer milliseconds
     finishTime: null, // work clock finish stamp
     breaks: [], // record of clock toggle stamps
+    /**
+     *
+     */
+    overTimeMilliseconds: 0, // forward timer milliseconds [over time]
+    overTime: null, // for showing forward timer [over time]
   });
 
   return (
