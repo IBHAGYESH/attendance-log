@@ -74,9 +74,7 @@ const calculateDataDifference = (data) => {
   // break time
   let breakTimeMilliseconds;
   if (data.breakOn) {
-    breakTimeMilliseconds =
-      data.workTimeMilliseconds +
-      (elapsedMilliseconds - data.lastBreakTimeMilliseconds);
+    breakTimeMilliseconds = elapsedMilliseconds - data.workTimeMilliseconds;
   } else {
     breakTimeMilliseconds = data.breakTimeMilliseconds;
   }
@@ -664,7 +662,7 @@ const Home = () => {
           {theme === "light" ? "DARK" : "LIGHT"}
         </Button>
         <br />
-        {/* <Button
+        <Button
           color="warning"
           onClick={() => {
             localStorage.clear();
@@ -673,7 +671,7 @@ const Home = () => {
           variant={"contained"}
         >
           RESET
-        </Button> */}
+        </Button>
       </Stack>
     </Box>
   );
