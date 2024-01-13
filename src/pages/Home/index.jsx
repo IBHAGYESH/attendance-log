@@ -8,6 +8,7 @@ import Meta from "./components/Meta";
 import Clock from "./components/Clock";
 import useTheme from "../../hooks/useTheme";
 import ShiftEndTime from "./components/ShiftEndTime";
+import { encryptData, decryptData } from "../../utils/crypto";
 
 let elapsedMilliseconds = 0;
 
@@ -112,7 +113,8 @@ const Home = () => {
   const timerRef = useRef();
 
   const saveLocalData = useCallback((data) => {
-    localStorage.setItem(data.localStorageKey, JSON.stringify(data));
+    encryptData(data.localStorageKey, data);
+    // localStorage.setItem(data.localStorageKey, JSON.stringify(data));
   }, []);
 
   const getLocalData = useMemo(() => {
@@ -130,9 +132,10 @@ const Home = () => {
     var current = new Date().getTime();
     if (current - last > 3000) {
       console.log("power was suspended");
-      const data = JSON.parse(
-        localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
-      );
+      // const data = JSON.parse(
+      //   localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
+      // );
+      const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
       const recapeData = calculateDataDifference(data);
 
       elapsedMilliseconds = recapeData.elapsedMilliseconds;
@@ -237,10 +240,11 @@ const Home = () => {
    */
   useEffect(() => {
     // extract user data from token in cookie and set the auth context
-    if (localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)) {
-      const data = JSON.parse(
-        localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
-      );
+    if (decryptData(`x-app-ct-${new Date().toLocaleDateString()}`)) {
+      // const data = JSON.parse(
+      //   localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
+      // );
+      const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
       // console.log("loaded local data", data);
       const recapeData = calculateDataDifference(data);
 
@@ -434,11 +438,15 @@ const Home = () => {
         clearInterval(timerRef.current);
       }
       console.log("starting overtime clock - useEffect ");
+      workTimeCountdownMilliseconds = 0;
       setClockTime((prevClockTime) => {
-        return { ...prevClockTime, overTimeOn: true };
+        return {
+          ...prevClockTime,
+          overTimeOn: true,
+          workTimeCountdownMilliseconds: 0,
+        };
       });
 
-      workTimeCountdownMilliseconds = 0;
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
         workTimeMilliseconds += 1000;
@@ -457,7 +465,6 @@ const Home = () => {
             workTimeMilliseconds: workTimeMilliseconds,
             overTime: new Date(overTimeMilliseconds),
             overTimeMilliseconds: overTimeMilliseconds,
-            workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
           };
         });
       }, 1 * 1000);
@@ -821,8 +828,8 @@ const Home = () => {
         >
           {theme === "light" ? "DARK" : "LIGHT"}
         </Button>
-        <br />
-        <Button
+        {/* <br /> */}
+        {/* <Button
           color="warning"
           onClick={() => {
             localStorage.clear();
@@ -831,7 +838,7 @@ const Home = () => {
           variant={"contained"}
         >
           RESET
-        </Button>
+        </Button> */}
       </Stack>
     </Box>
   );
