@@ -14,19 +14,26 @@ export const ClockTimeProvider = ({ children }) => {
      */
     projectName: "TEST", // project name
     date: new Date(), // current date
-    shiftMinutes: 510, // target runtime
+    shiftMinutes: 1, // target runtime
     /**
      *
      */
     startTime: null, // work clock start stamp
+
     elapsedTime: null, // for showing forward timer [total time]
     elapsedMilliseconds: 0, // forward timer milliseconds [total time]
+
     projectedFinishTime: null, // [lastToggleTime]
+
     workTime: null, // for showing forward timer [work time]
     workTimeMilliseconds: 0, // forward timer milliseconds [work time]
     workRemainingTime: null, // for showing backward timer [remaining work time]
     workTimeCountdownMilliseconds: 0, // backward timer milliseconds [remaining work time]
+    /**
+     *
+     */
     lastToggleTime: null, // last clock toggle stamp
+    toggleRecords: [],
     /**
      *
      */
@@ -39,6 +46,7 @@ export const ClockTimeProvider = ({ children }) => {
     /**
      *
      */
+    overTimeOn: false, //overtime indicator
     overTimeMilliseconds: 0, // forward timer milliseconds [over time]
     overTime: null, // for showing forward timer [over time]
   });
