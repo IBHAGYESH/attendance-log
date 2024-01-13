@@ -433,7 +433,7 @@ const Home = () => {
         // console.log("stopping regular clock timer");
         clearInterval(timerRef.current);
       }
-      console.log("starting overtime timer - useEffect ");
+      console.log("starting overtime clock - useEffect ");
       setClockTime((prevClockTime) => {
         return { ...prevClockTime, overTimeOn: true };
       });
@@ -492,27 +492,38 @@ const Home = () => {
 
     setClockTime((prevClockTime) => {
       let projectedFinishTime;
-      if (prevClockTime.finishTime) {
-        //TODO: calculate the new projected score if work clock was stopped before
-        // add the break time
-        // add the work time
-        projectedFinishTime = new Date(
-          new Date()?.setMinutes(
-            new Date()?.getMinutes() + prevClockTime.shiftMinutes
-          )
-        );
+      if (prevClockTime.overTimeOn) {
+        // set the old projected finish time if already on overtime when clock is again started
+        projectedFinishTime = prevClockTime.projectedFinishTime;
       } else {
-        projectedFinishTime = new Date(
-          new Date()?.setMinutes(
-            new Date()?.getMinutes() + prevClockTime.shiftMinutes
-          )
-        );
+        if (prevClockTime.finishTime) {
+          //TODO: calculate the new projected score if work clock was stopped before
+          // add the break time
+          // add the work time
+          projectedFinishTime = new Date(
+            new Date()?.setMinutes(
+              new Date()?.getMinutes() +
+                prevClockTime.shiftMinutes -
+                (prevClockTime.breakTimeMilliseconds / 1000 +
+                  prevClockTime.workTimeMilliseconds / 1000)
+            )
+          );
+        } else {
+          // set projected time for first time clock start
+          projectedFinishTime = new Date(
+            new Date()?.setMinutes(
+              new Date()?.getMinutes() + prevClockTime.shiftMinutes
+            )
+          );
+        }
       }
       return {
         ...prevClockTime,
         startTime: prevClockTime.regularClock,
         projectedFinishTime: projectedFinishTime,
-        workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
+        workTimeCountdownMilliseconds: clockTime.overTimeOn
+          ? 0
+          : workTimeCountdownMilliseconds,
         lastToggleTime: prevClockTime.regularClock,
         toggleRecords: [
           ...prevClockTime.toggleRecords,
@@ -522,25 +533,51 @@ const Home = () => {
       };
     });
 
-    console.log("starting work clock");
-    timerRef.current = setInterval(() => {
-      elapsedMilliseconds += 1000;
-      workTimeMilliseconds += 1000;
-      workTimeCountdownMilliseconds -= 1000;
-      const newTime = new Date();
-      setClockTime((prevClockTime) => {
-        return {
-          ...prevClockTime,
-          regularClock: newTime,
-          elapsedTime: new Date(elapsedMilliseconds),
-          elapsedMilliseconds: elapsedMilliseconds,
-          workTime: new Date(workTimeMilliseconds),
-          workTimeMilliseconds: workTimeMilliseconds,
-          workRemainingTime: new Date(workTimeCountdownMilliseconds),
-          workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
-        };
-      });
-    }, 1 * 1000);
+    if (clockTime.overTimeOn) {
+      console.log("starting overtime clock");
+      workTimeCountdownMilliseconds = 0;
+      timerRef.current = setInterval(() => {
+        elapsedMilliseconds += 1000;
+        workTimeMilliseconds += 1000;
+        overTimeMilliseconds += 1000;
+        const newTime = new Date();
+        setClockTime((prevClockTime) => {
+          return {
+            /**
+             * startWorkTimeClock Flow
+             */
+            ...prevClockTime,
+            regularClock: newTime,
+            elapsedTime: new Date(elapsedMilliseconds),
+            elapsedMilliseconds: elapsedMilliseconds,
+            workTime: new Date(workTimeMilliseconds),
+            workTimeMilliseconds: workTimeMilliseconds,
+            overTime: new Date(overTimeMilliseconds),
+            overTimeMilliseconds: overTimeMilliseconds,
+          };
+        });
+      }, 1 * 1000);
+    } else {
+      console.log("starting work clock");
+      timerRef.current = setInterval(() => {
+        elapsedMilliseconds += 1000;
+        workTimeMilliseconds += 1000;
+        workTimeCountdownMilliseconds -= 1000;
+        const newTime = new Date();
+        setClockTime((prevClockTime) => {
+          return {
+            ...prevClockTime,
+            regularClock: newTime,
+            elapsedTime: new Date(elapsedMilliseconds),
+            elapsedMilliseconds: elapsedMilliseconds,
+            workTime: new Date(workTimeMilliseconds),
+            workTimeMilliseconds: workTimeMilliseconds,
+            workRemainingTime: new Date(workTimeCountdownMilliseconds),
+            workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
+          };
+        });
+      }, 1 * 1000);
+    }
   };
 
   const stopWorkTimeClock = () => {
