@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { Helmet } from "react-helmet-async";
 
-import { defaultMetaTags, title as appTitle } from "../../../config";
+import { defaultMetaTags, title as appTitle } from "../config";
 
 function Meta({
   description = defaultMetaTags.description,

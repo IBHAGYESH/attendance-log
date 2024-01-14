@@ -4,7 +4,7 @@ import { clearInterval, setInterval } from "worker-timers";
 
 import useClockTime from "../../hooks/useClockTime";
 import RegularClock from "./components/RegularClock";
-import Meta from "./components/Meta";
+import Meta from "../../components/Meta";
 import Clock from "./components/Clock";
 import useTheme from "../../hooks/useTheme";
 import ShiftEndTime from "./components/ShiftEndTime";
@@ -776,14 +776,14 @@ const Home = () => {
           </Button>
         </Stack>
         <br />
-        <Button
+        {/* <Button
           onClick={() => {
             toggle();
           }}
           variant={"contained"}
         >
           {theme === "light" ? "DARK" : "LIGHT"}
-        </Button>
+        </Button> */}
         {/* <br /> */}
         {/* <Button
           color="warning"

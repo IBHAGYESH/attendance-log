@@ -1,9 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-// import App from "./App";
+import App from "./App";
 import Home from "./pages/Home";
 import { ClockTimeProvider } from "./context/ClockTimeProvider";
 import CssBaseline from "@mui/material/CssBaseline";
+import { BrowserRouter } from "react-router-dom";
 
 import reportWebVitals from "./reportWebVitals";
 import ThemeProvider from "./context/ThemeProvider";
@@ -13,13 +14,14 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   // <React.StrictMode>
   <ClockTimeProvider>
-    <HelmetProvider>
-      <ThemeProvider>
-        <CssBaseline />
-        {/* <App /> */}
-        <Home />
-      </ThemeProvider>
-    </HelmetProvider>
+    <BrowserRouter>
+      <HelmetProvider>
+        <ThemeProvider>
+          <CssBaseline />
+          <App />
+        </ThemeProvider>
+      </HelmetProvider>
+    </BrowserRouter>
   </ClockTimeProvider>
   // </React.StrictMode>
 );
