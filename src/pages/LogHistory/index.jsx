@@ -108,18 +108,18 @@ const columns = [
     format: (value) => generateClockData(new Date(value)),
   },
   {
-    id: "arrival",
-    label: "ARRIVAL",
-    minWidth: 170,
-    align: "right",
-    format: (value) => new Date(value).toLocaleTimeString(),
-  },
-  {
     id: "overtime",
     label: "OVERTIME",
     minWidth: 170,
     align: "right",
     format: (value) => generateClockData(new Date(value)),
+  },
+  {
+    id: "arrival",
+    label: "ARRIVAL",
+    minWidth: 170,
+    align: "right",
+    format: (value) => new Date(value).toLocaleTimeString(),
   },
   {
     id: "breaksLogs",
