@@ -207,9 +207,9 @@ const LogHistory = () => {
                       return (
                         <Box key={toggleRecord.record}>
                           <CallReceivedIcon color="success" />
-                          {generateClockData(
-                            new Date(toggleRecord.record)
-                          )}{" "}
+                          {new Date(
+                            toggleRecord.record
+                          ).toLocaleTimeString()}{" "}
                           <Typography variant="overline" gutterBottom>
                             {toggleRecord.type}
                           </Typography>
@@ -219,9 +219,9 @@ const LogHistory = () => {
                       return (
                         <Box key={toggleRecord.record}>
                           <CallMadeIcon color="error" />
-                          {generateClockData(
-                            new Date(toggleRecord.record)
-                          )}{" "}
+                          {new Date(
+                            toggleRecord.record
+                          ).toLocaleTimeString()}{" "}
                           <Typography variant="overline" gutterBottom>
                             {toggleRecord.type}
                           </Typography>
@@ -253,14 +253,14 @@ const LogHistory = () => {
                 >
                   <Box>
                     <CallMadeIcon color="error" />
-                    {generateClockData(new Date(breakRecord.from))}{" "}
+                    {new Date(breakRecord.from).toLocaleTimeString()}{" "}
                     <Typography variant="overline" gutterBottom>
                       BREAK START
                     </Typography>
                   </Box>
                   <Box>
                     <CallReceivedIcon color="success" />
-                    {generateClockData(new Date(breakRecord.to))}{" "}
+                    {new Date(breakRecord.to).toLocaleTimeString()}{" "}
                     <Typography variant="overline" gutterBottom>
                       BREAK STOP
                     </Typography>
