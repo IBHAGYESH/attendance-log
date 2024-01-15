@@ -45,7 +45,7 @@ const fetchDataFromLocalStorage = (year, month) => {
     }
   }
   //   console.log("All data for selected year and month:", allData);
-  return allData;
+  return allData.reverse();
 };
 
 const prepareData = (year, month) => {
@@ -347,7 +347,7 @@ const LogHistory = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.reverse().map((row) => {
+              {rows.map((row) => {
                 return (
                   <TableRow hover role="checkbox" tabIndex={-1} key={row.date}>
                     {columns.map((column) => {
