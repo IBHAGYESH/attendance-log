@@ -104,14 +104,18 @@ export default function AuthenticatedLayout(props) {
         {listItems.map((listItem, index) => (
           <ListItem
             key={index}
-            sx={{ width: "100%", textAlign: "center", margin: "0 auto" }}
+            sx={{ width: "100%", textAlign: "center" }}
             onClick={() => {
               navigate(listItem.route);
               toggleSlider();
             }}
           >
             <ListItemButton>
-              {listItem.listIcon} <ListItemText primary={listItem.listText} />
+              {listItem.listIcon}{" "}
+              <ListItemText
+                primary={listItem.listText}
+                sx={{ marginLeft: "5%" }}
+              />
             </ListItemButton>
           </ListItem>
         ))}
