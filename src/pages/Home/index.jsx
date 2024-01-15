@@ -706,59 +706,55 @@ const Home = () => {
       : `CLOCK | ${clockTime.regularClock?.toLocaleTimeString()}`;
 
   return (
-    <Box m={"20px"}>
+    <>
       <Meta title={title} />
-      <Stack direction={"column"} alignItems={"center"}>
-        <RegularClock />
-        <br />
-        {clockTime.workTime && (
-          <>
-            <Clock title={"Elapsed Time"} type={"elapsedTime"} />
-            <Clock title={"Work Time"} type={"workTime"} />
-            <Clock title={"Break Time"} type={"breakTime"} />
-          </>
-        )}
-        <br />
-        {clockTime.workTime && !clockTime.overTime && (
-          <Clock title={"Remaining Work Time"} type={"workRemainingTime"} />
-        )}
-        {clockTime.startTime && !clockTime.breakOn && <ShiftEndTime />}
-        {clockTime.overTime && <Clock title={"Overtime"} type={"overTime"} />}
-        <br />
-        <Stack direction={"row"} width={"30%"} justifyContent={"space-around"}>
-          <Button
-            onClick={toggleWorkTimeClock}
-            variant={
-              clockTime.startTime && !clockTime.finishTime
-                ? "outlined"
-                : "contained"
-            }
-            disabled={clockTime.breakOn}
+      <Box m={"20px"}>
+        <Stack direction={"column"} alignItems={"center"}>
+          <RegularClock />
+          <br />
+          {clockTime.workTime && (
+            <>
+              <Clock title={"Elapsed Time"} type={"elapsedTime"} />
+              <Clock title={"Work Time"} type={"workTime"} />
+              <Clock title={"Break Time"} type={"breakTime"} />
+            </>
+          )}
+          <br />
+          {clockTime.workTime && !clockTime.overTime && (
+            <Clock title={"Remaining Work Time"} type={"workRemainingTime"} />
+          )}
+          {clockTime.startTime && !clockTime.breakOn && <ShiftEndTime />}
+          {clockTime.overTime && <Clock title={"Overtime"} type={"overTime"} />}
+          <br />
+          <Stack
+            direction={"row"}
+            width={"30%"}
+            justifyContent={"space-around"}
           >
-            {clockTime.startTime && !clockTime.finishTime ? "stop" : "start"}
-          </Button>
-          <Button
-            onClick={toggleBreakTimeClock}
-            variant={clockTime.breakOn ? "outlined" : "contained"}
-            disabled={
-              !clockTime.startTime ||
-              (!!clockTime.startTime && !!clockTime.finishTime)
-            }
-          >
-            {clockTime.breakOn ? "break stop" : "break start"}
-          </Button>
-        </Stack>
-        <br />
-        {/* <Button
-          onClick={() => {
-            toggle();
-          }}
-          variant={"contained"}
-        >
-          {theme === "light" ? "DARK" : "LIGHT"}
-        </Button> */}
-        {/* <br /> */}
-        {/* <Button
+            <Button
+              onClick={toggleWorkTimeClock}
+              variant={
+                clockTime.startTime && !clockTime.finishTime
+                  ? "outlined"
+                  : "contained"
+              }
+              disabled={clockTime.breakOn}
+            >
+              {clockTime.startTime && !clockTime.finishTime ? "stop" : "start"}
+            </Button>
+            <Button
+              onClick={toggleBreakTimeClock}
+              variant={clockTime.breakOn ? "outlined" : "contained"}
+              disabled={
+                !clockTime.startTime ||
+                (!!clockTime.startTime && !!clockTime.finishTime)
+              }
+            >
+              {clockTime.breakOn ? "break stop" : "break start"}
+            </Button>
+          </Stack>
+          <br />
+          {/* <Button
           color="warning"
           onClick={() => {
             localStorage.clear();
@@ -768,8 +764,9 @@ const Home = () => {
         >
           RESET
         </Button> */}
-      </Stack>
-    </Box>
+        </Stack>
+      </Box>
+    </>
   );
 };
 export default Home;
