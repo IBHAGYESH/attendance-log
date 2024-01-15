@@ -347,7 +347,7 @@ const LogHistory = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((row) => {
+              {rows.reverse().map((row) => {
                 return (
                   <TableRow hover role="checkbox" tabIndex={-1} key={row.date}>
                     {columns.map((column) => {
