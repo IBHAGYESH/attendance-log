@@ -452,7 +452,7 @@ const Home = () => {
         toggleRecords: [
           ...prevClockTime.toggleRecords,
           {
-            record: prevClockTime.lastToggleTime,
+            record: prevClockTime.regularClock,
             type: "WORK START",
           },
         ],
@@ -520,7 +520,7 @@ const Home = () => {
         toggleRecords: [
           ...prevClockTime.toggleRecords,
           {
-            record: prevClockTime.lastToggleTime,
+            record: prevClockTime.regularClock,
             type: "WORK STOP",
           },
         ],
@@ -560,7 +560,7 @@ const Home = () => {
         toggleRecords: [
           ...prevClockTime.toggleRecords,
           {
-            record: prevClockTime.lastToggleTime,
+            record: prevClockTime.regularClock,
             type: "BREAK START",
           },
         ],
@@ -621,7 +621,7 @@ const Home = () => {
         toggleRecords: [
           ...prevClockTime.toggleRecords,
           {
-            record: prevClockTime.lastToggleTime,
+            record: prevClockTime.regularClock,
             type: "BREAK STOP",
           },
         ],
