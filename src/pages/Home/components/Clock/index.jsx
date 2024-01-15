@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import useClockTime from "../../../../hooks/useClockTime";
+import { generateClockData } from "../../../../utils/clock";
 
 const Clock = ({ title, type }) => {
   const watch = useRef();
@@ -7,12 +8,7 @@ const Clock = ({ title, type }) => {
 
   useEffect(() => {
     if (clockTime[type]) {
-      watch.current.innerHTML =
-        ("0" + clockTime[type]?.getUTCHours()).slice(-2) +
-        ":" +
-        ("0" + clockTime[type]?.getUTCMinutes()).slice(-2) +
-        ":" +
-        ("0" + clockTime[type]?.getUTCSeconds()).slice(-2);
+      watch.current.innerHTML = generateClockData(clockTime[type]);
     }
   }, [clockTime, type]);
 

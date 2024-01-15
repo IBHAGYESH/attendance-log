@@ -6,40 +6,9 @@ import useClockTime from "../../hooks/useClockTime";
 import RegularClock from "./components/RegularClock";
 import Meta from "../../components/Meta";
 import Clock from "./components/Clock";
-import useTheme from "../../hooks/useTheme";
 import ShiftEndTime from "./components/ShiftEndTime";
 import { encryptData, decryptData } from "../../utils/crypto";
 import { generateClockData, calculateDataDifference } from "../../utils/clock";
-
-let notification;
-
-function showNotification2() {
-  const options = {
-    body: "This is the body of the Notification",
-    icon: "https://images.pexels.com/photos/853168/pexels-photo-853168.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",
-    dir: "ltr",
-  };
-  notification = new Notification("Notification Demo", options);
-}
-
-function showNotification() {
-  new Notification("Hello World");
-}
-
-function showNoti() {
-  navigator.serviceWorker.register("service-worker.js");
-  Notification.requestPermission(function (result) {
-    if (result === "granted") {
-      navigator.serviceWorker.ready.then(function (registration) {
-        registration.showNotification("Notification with ServiceWorker");
-      });
-    }
-  });
-}
-
-function closeNotification() {
-  notification.close();
-}
 
 let elapsedMilliseconds = 0;
 
@@ -53,14 +22,12 @@ let overTimeMilliseconds = 0;
 
 const Home = () => {
   const { clockTime, setClockTime } = useClockTime();
-  const [theme, toggle] = useTheme();
   // console.log(clockTime, "::::");
 
   const timerRef = useRef();
 
   const saveLocalData = useCallback((data) => {
     encryptData(data.localStorageKey, data);
-    // localStorage.setItem(data.localStorageKey, JSON.stringify(data));
   }, []);
 
   const getLocalData = useMemo(() => {
@@ -72,23 +39,12 @@ const Home = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clockTime.lastToggleTime, clockTime.overTimeOn]);
 
-  useEffect(() => {
-    if (!("Notification" in window)) {
-      console.log("This browser does not support desktop notification");
-    } else {
-      Notification.requestPermission();
-    }
-  }, []);
-
   let last = new Date().getTime();
 
   setInterval(function () {
     var current = new Date().getTime();
     if (current - last > 3000) {
-      console.log("power was suspended");
-      // const data = JSON.parse(
-      //   localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
-      // );
+      // console.log("power was suspended");
       const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
       const recapeData = calculateDataDifference(data);
 
@@ -109,7 +65,7 @@ const Home = () => {
       }
       // start all the timers
       if (clockTime.breakOn) {
-        console.log("starting break clock - power cut recovery");
+        // console.log("starting break clock - power cut recovery");
         timerRef.current = setInterval(() => {
           elapsedMilliseconds += 1000;
           breakTimeMilliseconds += 1000;
@@ -133,9 +89,9 @@ const Home = () => {
       } else {
         if (!clockTime.finishTime) {
           if (clockTime.overTimeOn) {
-            console.log(
-              "starting work clock with overtime - power cut recovery"
-            );
+            // console.log(
+            //   "starting work clock with overtime - power cut recovery"
+            // );
             workTimeCountdownMilliseconds = 0;
             timerRef.current = setInterval(() => {
               elapsedMilliseconds += 1000;
@@ -160,7 +116,7 @@ const Home = () => {
               });
             }, 1 * 1000);
           } else {
-            console.log("starting work clock - power cut recovery");
+            // console.log("starting work clock - power cut recovery");
             timerRef.current = setInterval(() => {
               elapsedMilliseconds += 1000;
               workTimeMilliseconds += 1000;
@@ -195,9 +151,6 @@ const Home = () => {
   useEffect(() => {
     // extract user data from token in cookie and set the auth context
     if (decryptData(`x-app-ct-${new Date().toLocaleDateString()}`)) {
-      // const data = JSON.parse(
-      //   localStorage.getItem(`x-app-ct-${new Date().toLocaleDateString()}`)
-      // );
       const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
       // console.log("loaded local data", data);
       const recapeData = calculateDataDifference(data);
@@ -286,7 +239,7 @@ const Home = () => {
 
       // start all the timers
       if (data.breakOn) {
-        console.log("starting break clock - useEffect");
+        // console.log("starting break clock - useEffect");
         timerRef.current = setInterval(() => {
           elapsedMilliseconds += 1000;
           breakTimeMilliseconds += 1000;
@@ -310,7 +263,7 @@ const Home = () => {
       } else {
         if (!data.finishTime) {
           if (data.overTimeOn) {
-            console.log("starting work clock with overtime - useEffect");
+            // console.log("starting work clock with overtime - useEffect");
             workTimeCountdownMilliseconds = 0;
             timerRef.current = setInterval(() => {
               elapsedMilliseconds += 1000;
@@ -335,7 +288,7 @@ const Home = () => {
               });
             }, 1 * 1000);
           } else {
-            console.log("starting work clock - useEffect");
+            // console.log("starting work clock - useEffect");
             timerRef.current = setInterval(() => {
               elapsedMilliseconds += 1000;
               workTimeMilliseconds += 1000;
@@ -368,7 +321,7 @@ const Home = () => {
    */
   useEffect(() => {
     if (!timerRef.current) {
-      console.log("starting regular clock - useEffect");
+      // console.log("starting regular clock - useEffect");
       timerRef.current = setInterval(() => {
         setClockTime((prevClockTime) => {
           return { ...prevClockTime, regularClock: new Date() };
@@ -391,7 +344,7 @@ const Home = () => {
         // console.log("stopping regular clock timer");
         clearInterval(timerRef.current);
       }
-      console.log("starting overtime clock - useEffect ");
+      // console.log("starting overtime clock - useEffect ");
       workTimeCountdownMilliseconds = 0;
       setClockTime((prevClockTime) => {
         return {
@@ -431,7 +384,6 @@ const Home = () => {
   ]);
 
   const startWorkTimeClock = () => {
-    showNotification();
     // showNoti();
     if (timerRef.current) {
       // stop regular clock timer
@@ -490,14 +442,17 @@ const Home = () => {
         lastToggleTime: prevClockTime.regularClock,
         toggleRecords: [
           ...prevClockTime.toggleRecords,
-          prevClockTime.regularClock,
+          {
+            record: prevClockTime.lastToggleTime,
+            type: "WORK START",
+          },
         ],
         finishTime: null, // when again starting after stopping working clock
       };
     });
 
     if (clockTime.overTimeOn) {
-      console.log("starting overtime clock");
+      // console.log("starting overtime clock");
       workTimeCountdownMilliseconds = 0;
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
@@ -521,7 +476,7 @@ const Home = () => {
         });
       }, 1 * 1000);
     } else {
-      console.log("starting work clock");
+      // console.log("starting work clock");
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
         workTimeMilliseconds += 1000;
@@ -555,13 +510,16 @@ const Home = () => {
         lastToggleTime: prevClockTime.regularClock,
         toggleRecords: [
           ...prevClockTime.toggleRecords,
-          prevClockTime.regularClock,
+          {
+            record: prevClockTime.lastToggleTime,
+            type: "WORK STOP",
+          },
         ],
         finishTime: prevClockTime.regularClock,
       };
     });
 
-    console.log("starting regular clock");
+    // console.log("starting regular clock");
     timerRef.current = setInterval(() => {
       setClockTime((prevClockTime) => {
         return { ...prevClockTime, regularClock: new Date() };
@@ -592,12 +550,15 @@ const Home = () => {
         lastToggleTime: prevClockTime.regularClock,
         toggleRecords: [
           ...prevClockTime.toggleRecords,
-          prevClockTime.regularClock,
+          {
+            record: prevClockTime.lastToggleTime,
+            type: "BREAK START",
+          },
         ],
       };
     });
 
-    console.log("starting break clock");
+    // console.log("starting break clock");
     timerRef.current = setInterval(() => {
       elapsedMilliseconds += 1000;
       breakTimeMilliseconds += 1000;
@@ -650,7 +611,10 @@ const Home = () => {
         lastToggleTime: prevClockTime.regularClock,
         toggleRecords: [
           ...prevClockTime.toggleRecords,
-          prevClockTime.regularClock,
+          {
+            record: prevClockTime.lastToggleTime,
+            type: "BREAK STOP",
+          },
         ],
         breaks: [
           ...prevClockTime.breaks,
@@ -663,7 +627,7 @@ const Home = () => {
     });
 
     if (clockTime.overTime) {
-      console.log("starting work clock with overtime");
+      // console.log("starting work clock with overtime");
       workTimeCountdownMilliseconds = 0;
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
@@ -688,7 +652,7 @@ const Home = () => {
         });
       }, 1 * 1000);
     } else {
-      console.log("starting work clock");
+      // console.log("starting work clock");
       timerRef.current = setInterval(() => {
         elapsedMilliseconds += 1000;
         workTimeMilliseconds += 1000;

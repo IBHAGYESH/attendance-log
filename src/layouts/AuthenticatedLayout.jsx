@@ -121,7 +121,12 @@ export default function AuthenticatedLayout(props) {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="sticky" id="back-to-top-anchor">
+      <AppBar
+        position="sticky"
+        id="back-to-top-anchor"
+        enableColorOnDark
+        color="default"
+      >
         <Toolbar>
           <IconButton onClick={toggleSlider} color="inherit">
             <MenuIcon />
@@ -140,11 +145,11 @@ export default function AuthenticatedLayout(props) {
         </Toolbar>
       </AppBar>
       <Outlet />
-      <ScrollTop {...props}>
+      {/* <ScrollTop {...props}>
         <Fab size="small" aria-label="scroll back to top">
           <KeyboardArrowUpIcon />
         </Fab>
-      </ScrollTop>
+      </ScrollTop> */}
     </Box>
   );
 }

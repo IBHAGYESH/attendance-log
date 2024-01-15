@@ -10,6 +10,10 @@ import reportWebVitals from "./reportWebVitals";
 import ThemeProvider from "./context/ThemeProvider";
 import { HelmetProvider } from "react-helmet-async";
 
+if (module.hot) {
+  module.hot.accept();
+}
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   // <React.StrictMode>
