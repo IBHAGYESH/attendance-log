@@ -383,6 +383,15 @@ const Home = () => {
     setClockTime,
   ]);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        // clearing the timers before unmounting the component
+        clearInterval(timerRef.current);
+      }
+    };
+  }, []);
+
   const startWorkTimeClock = () => {
     // showNoti();
     if (timerRef.current) {
