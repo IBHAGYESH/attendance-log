@@ -13,71 +13,18 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
-import { generateClockData } from "../../utils/clock";
-import { decryptData } from "../../utils/crypto";
-import Meta from "../../components/Meta";
+import { useCallback, useEffect, useState } from "react";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import Modal from "@mui/material/Modal";
 import CallMadeIcon from "@mui/icons-material/CallMade";
 import CallReceivedIcon from "@mui/icons-material/CallReceived";
 
-const fetchDataFromLocalStorage = (year, month) => {
-  // Get the number of days in the selected month
-  const lastDay = new Date(year, month, 0).getDate();
-
-  // Initialize an array to store data for each day
-  const allData = [];
-
-  // Loop through all days in the month
-  for (let day = 1; day <= lastDay; day++) {
-    const key = `x-app-ct-${new Date(
-      `${year}-${month}-${day}`
-    ).toLocaleDateString()}`;
-
-    // Retrieve data from localStorage using the key
-    const dayData = decryptData(key);
-    if (dayData) {
-      // Process the dayData as needed
-      // Here you may want to push dayData to an array or perform other actions
-
-      allData.push({ day, data: dayData });
-    }
-  }
-  //   console.log("All data for selected year and month:", allData);
-  return allData.reverse();
-};
-
-const prepareData = (year, month) => {
-  const daysData = fetchDataFromLocalStorage(year, month);
-  const data = [];
-  for (let day of daysData) {
-    const {
-      data: {
-        date,
-        workTime,
-        elapsedTime,
-        breakTime,
-        startTime,
-        overTime,
-        breaks,
-        toggleRecords,
-      },
-    } = day;
-    const dayData = {
-      date: date,
-      effectiveHours: workTime,
-      grossHours: elapsedTime,
-      breakHours: breakTime,
-      arrival: startTime,
-      overtime: overTime,
-      breaksLogs: breaks,
-      logs: toggleRecords,
-    };
-    data.push(dayData);
-  }
-  return data;
-};
+import { generateClockData } from "../../utils/clock";
+import Meta from "../../components/Meta";
+import { prepareData } from "../../utils/storage";
+import { months, convertToArrays } from "../../utils";
+import useClockTime from "../../hooks/useClockTime";
+import { encryptData } from "../../utils/crypto";
 
 const columns = [
   {
@@ -135,15 +82,6 @@ const columns = [
   },
 ];
 
-const months = Array.from({ length: (12 - 1) / 1 + 1 }, (_, i) => {
-  const monthNumber = 1 + i * 1;
-  const monthName = new Date(2022, monthNumber - 1, 1).toLocaleString(
-    "default",
-    { month: "long" }
-  );
-  return { number: monthNumber, name: monthName };
-});
-
 const style = {
   position: "absolute",
   top: "50%",
@@ -156,21 +94,8 @@ const style = {
   p: 4,
 };
 
-function convertToArrays(arr) {
-  const result = [];
-
-  for (let i = 0; i < arr.length; i += 2) {
-    if (i + 1 < arr.length) {
-      result.push([arr[i], arr[i + 1]]);
-    } else {
-      result.push([arr[i]]);
-    }
-  }
-
-  return result;
-}
-
 const LogHistory = () => {
+  const { clockTime } = useClockTime();
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [rows, setRows] = useState(prepareData(selectedYear, selectedMonth));
@@ -178,9 +103,14 @@ const LogHistory = () => {
   const [openModal, setOpenModal] = useState(false);
   const [modalType, setModalType] = useState(null);
 
+  const saveLocalData = useCallback((data) => {
+    encryptData(data.localStorageKey, data);
+  }, []);
+
   useEffect(() => {
+    saveLocalData(clockTime);
     setRows(prepareData(selectedYear, selectedMonth));
-  }, [selectedMonth, selectedYear]);
+  }, [clockTime, selectedMonth, selectedYear, saveLocalData]);
 
   const renderModal = () => {
     switch (modalType) {
