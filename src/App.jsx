@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRoutes } from "react-router-dom";
 import { clearInterval, setInterval } from "worker-timers";
-
+import { v4 as uuidv4 } from "uuid";
 import publicRoutes from "./routes/publicRoutes";
 import { encryptData, decryptData } from "./utils/crypto";
 import useClockTime from "./hooks/useClockTime";
@@ -45,9 +45,9 @@ const validationSchema = yup.object({
   projectHours: yup.number().required("Email is required"),
 });
 
-const projectName = decryptData(`projects`)?.current?.projectName;
+const projectId = decryptData(`projects`)?.current?.id;
 
-const storageKey = `x-app-ct-${projectName}-${new Date().toLocaleDateString()}`;
+const storageKey = `x-app-ct-${projectId}-${new Date().toLocaleDateString()}`;
 
 function App() {
   const { clockTime, setClockTime } = useClockTime();
@@ -781,6 +781,7 @@ function App() {
   });
 
   const onSubmit = (data) => {
+    data.id = uuidv4();
     encryptData(`projects`, {
       projects: [data],
       current: data,

@@ -6,11 +6,11 @@ const fetchDataFromLocalStorage = (year, month) => {
 
   // Initialize an array to store data for each day
   const allData = [];
-  const projectName = decryptData(`projects`)?.current?.projectName;
+  const projectId = decryptData(`projects`)?.current?.id;
 
   // Loop through all days in the month
   for (let day = 1; day <= lastDay; day++) {
-    const key = `x-app-ct-${projectName}-${new Date(
+    const key = `x-app-ct-${projectId}-${new Date(
       `${year}-${month}-${day}`
     ).toLocaleDateString()}`;
 
