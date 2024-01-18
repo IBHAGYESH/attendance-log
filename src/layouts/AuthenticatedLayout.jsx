@@ -3,6 +3,7 @@ import useAuth from "../hooks/useAuth";
 import {
   AppBar,
   Box,
+  Button,
   Drawer,
   Fab,
   Fade,
@@ -11,6 +12,7 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
+  Stack,
   Toolbar,
   Typography,
   useScrollTrigger,
@@ -25,6 +27,7 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LogoutIcon from "@mui/icons-material/Logout";
 import HistoryIcon from "@mui/icons-material/History";
 import useTheme from "../hooks/useTheme";
+import { FormContainer, TimePickerElement } from "react-hook-form-mui";
 
 function ScrollTop(props) {
   const { children, window } = props;
@@ -62,15 +65,33 @@ function ScrollTop(props) {
   );
 }
 
+const listItems = [
+  {
+    listIcon: <HomeIcon />,
+    listText: "Home",
+    route: "/",
+  },
+  {
+    listIcon: <HistoryIcon />,
+    listText: "Log History",
+    route: "/log-history",
+  },
+];
+
 /**
  * Renders Layout for all authenticated Pages
  */
 export default function AuthenticatedLayout(props) {
   const { auth, setAuth } = useAuth();
+
   const location = useLocation();
+
   const [open, setOpen] = useState(false);
+
   const navigate = useNavigate();
+
   const [themeMode, toggle] = useTheme();
+
   const toggleSlider = () => {
     setOpen(!open);
   };
@@ -84,19 +105,6 @@ export default function AuthenticatedLayout(props) {
   const toggleTheme = () => {
     toggle();
   };
-
-  const listItems = [
-    {
-      listIcon: <HomeIcon />,
-      listText: "Home",
-      route: "/",
-    },
-    {
-      listIcon: <HistoryIcon />,
-      listText: "Log History",
-      route: "/log-history",
-    },
-  ];
 
   const sideList = () => (
     <Box component="div" sx={{ width: 250 }}>

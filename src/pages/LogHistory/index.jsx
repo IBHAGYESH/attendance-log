@@ -108,8 +108,10 @@ const LogHistory = () => {
   }, []);
 
   useEffect(() => {
-    saveLocalData(clockTime);
-    setRows(prepareData(selectedYear, selectedMonth));
+    if (clockTime.startTime) {
+      saveLocalData(clockTime);
+      setRows(prepareData(selectedYear, selectedMonth));
+    }
   }, [clockTime, selectedMonth, selectedYear, saveLocalData]);
 
   const renderModal = () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRoutes } from "react-router-dom";
 import { clearInterval, setInterval } from "worker-timers";
 
@@ -6,6 +6,29 @@ import publicRoutes from "./routes/publicRoutes";
 import { encryptData, decryptData } from "./utils/crypto";
 import useClockTime from "./hooks/useClockTime";
 import { calculateDataDifference } from "./utils/clock";
+import {
+  Box,
+  Button,
+  Modal,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
+
+const style = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: 500,
+  bgcolor: "background.paper",
+  border: "2px solid #fff",
+  boxShadow: 24,
+  p: 4,
+};
 
 let elapsedMilliseconds = 0;
 
@@ -17,11 +40,21 @@ let workTimeCountdownMilliseconds = 0;
 
 let overTimeMilliseconds = 0;
 
+const validationSchema = yup.object({
+  projectName: yup.string().lowercase().trim().required("Email is required"),
+  projectHours: yup.number().required("Email is required"),
+});
+
+const projectName = decryptData(`projects`)?.current?.projectName;
+
+const storageKey = `x-app-ct-${projectName}-${new Date().toLocaleDateString()}`;
+
 function App() {
   const { clockTime, setClockTime } = useClockTime();
   // console.log(clockTime, "::::");
 
-  const routesData = useRoutes(publicRoutes);
+  const [openModal, setOpenModal] = useState(false);
+
   const timerRef = useRef();
 
   const saveLocalData = useCallback((data) => {
@@ -41,9 +74,9 @@ function App() {
 
   setInterval(function () {
     var current = new Date().getTime();
-    if (current - last > 3000) {
-      // console.log("power was suspended");
-      const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
+    if (current - last > 3000 && clockTime.startTime) {
+      console.warn("power was suspended");
+      const data = decryptData(storageKey);
       const recapeData = calculateDataDifference(data);
 
       elapsedMilliseconds = recapeData.elapsedMilliseconds;
@@ -143,13 +176,29 @@ function App() {
     last = current;
   }, 1 * 1000);
 
+  useEffect(() => {
+    // register a new project if there is no project to begin with
+    if (!decryptData(`projects`)) {
+      setOpenModal(true);
+    } else {
+      // set the current project as local storage key
+      setClockTime((prevClockTime) => {
+        return {
+          ...prevClockTime,
+          localStorageKey: storageKey,
+          shiftMinutes: decryptData(`projects`)?.current?.projectHours,
+        };
+      });
+    }
+  }, [setClockTime]);
+
   /**
    * @description For loading data from db and syncing with current time
    */
   useEffect(() => {
     // extract user data from token in cookie and set the auth context
-    if (decryptData(`x-app-ct-${new Date().toLocaleDateString()}`)) {
-      const data = decryptData(`x-app-ct-${new Date().toLocaleDateString()}`);
+    if (decryptData(storageKey)) {
+      const data = decryptData(storageKey);
       // console.log("loaded local data", data);
       const recapeData = calculateDataDifference(data);
 
@@ -715,7 +764,97 @@ function App() {
       };
     });
   }, [setClockTime, toggleBreakTimeClock, toggleWorkTimeClock]);
-  return <>{routesData}</>;
+
+  //project modal
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      projectName: "",
+      projectHours: "",
+    },
+    resolver: yupResolver(validationSchema),
+    mode: "onChange",
+  });
+
+  const onSubmit = (data) => {
+    encryptData(`projects`, {
+      projects: [data],
+      current: data,
+    });
+    setOpenModal(false);
+    setClockTime((prevClockTime) => {
+      return {
+        ...prevClockTime,
+        localStorageKey: storageKey,
+      };
+    });
+  };
+
+  const renderModal = () => {
+    return (
+      <Box sx={style} component="form" onSubmit={handleSubmit(onSubmit)}>
+        <Typography
+          id="modal-modal-title"
+          variant="h6"
+          component="h2"
+          width={"fit-content"}
+          margin={"auto"}
+        >
+          ADD PROJECT
+        </Typography>
+        <br />
+        <Stack>
+          <TextField
+            error={errors.projectName?.message}
+            id="outlined-basic"
+            label="Project Name"
+            variant="outlined"
+            helperText="Project Name is required!"
+            {...register("projectName")}
+          />
+          <br />
+          <TextField
+            error={errors.projectHours?.message}
+            id="outlined-basic"
+            label="Project Hours (Minutes)"
+            type="number"
+            variant="outlined"
+            helperText="Project hours are required!"
+            {...register("projectHours")}
+          />
+          <br />
+          <Button
+            disableRipple
+            type="submit"
+            fullWidth
+            variant="contained"
+            sx={{ mt: 3, mb: 2 }}
+          >
+            Add Project
+          </Button>
+        </Stack>
+      </Box>
+    );
+  };
+
+  const routesData = useRoutes(publicRoutes);
+  return (
+    <>
+      {" "}
+      <Modal
+        open={openModal}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        {renderModal()}
+      </Modal>
+      {routesData}
+    </>
+  );
 }
 
 export default App;

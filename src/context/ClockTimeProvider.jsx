@@ -1,4 +1,5 @@
 import { createContext, useState } from "react";
+import { decryptData } from "../utils/crypto";
 
 const ClockTimeContext = createContext({});
 
@@ -8,13 +9,13 @@ export const ClockTimeProvider = ({ children }) => {
     /**
      *
      */
-    localStorageKey: `x-app-ct-${new Date().toLocaleDateString()}`, // local storage key where the data will be stored
+    localStorageKey: null, // local storage key where the data will be stored
     /**
      *
      */
     projectName: null, // project name
     date: new Date(), // current date
-    shiftMinutes: 510, // target runtime
+    shiftMinutes: 0, // target runtime
     /**
      *
      */

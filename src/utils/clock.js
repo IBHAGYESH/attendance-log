@@ -33,12 +33,16 @@ export const calculateDataDifference = (data) => {
 
   // work remaining time
   let workTimeCountdownMilliseconds;
-  if (data.breakOn) {
-    workTimeCountdownMilliseconds = data.workTimeCountdownMilliseconds;
+  if (!data.overTimeOn) {
+    if (data.breakOn) {
+      workTimeCountdownMilliseconds = data.workTimeCountdownMilliseconds;
+    } else {
+      workTimeCountdownMilliseconds = Math.abs(
+        new Date(data.projectedFinishTime) - currentTime
+      );
+    }
   } else {
-    workTimeCountdownMilliseconds = Math.abs(
-      new Date(data.projectedFinishTime) - currentTime
-    );
+    workTimeCountdownMilliseconds = 0;
   }
 
   // last break time
@@ -69,6 +73,8 @@ export const calculateDataDifference = (data) => {
         new Date(data.projectedFinishTime) - currentTime
       );
     }
+  } else {
+    overTimeMilliseconds = 0;
   }
 
   const recapeData = {

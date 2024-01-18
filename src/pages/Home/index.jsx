@@ -6,19 +6,20 @@ import Meta from "../../components/Meta";
 import Clock from "./components/Clock";
 import ShiftEndTime from "./components/ShiftEndTime";
 import { generateClockData } from "../../utils/clock";
+import { decryptData } from "../../utils/crypto";
+
+const projectName = decryptData(`projects`)?.current?.projectName;
 
 const Home = () => {
   const { clockTime } = useClockTime();
 
   const title =
     clockTime.startTime && clockTime.breakOn
-      ? `${clockTime.projectName} | BREAK | ${generateClockData(
-          clockTime?.breakTime
-        )}`
-      : clockTime.startTime
-      ? `${clockTime.projectName} | ${generateClockData(
-          clockTime?.workRemainingTime
-        )}`
+      ? `${projectName} | BREAK | ${generateClockData(clockTime?.breakTime)}`
+      : clockTime.startTime && !clockTime.overTime
+      ? `${projectName} | ${generateClockData(clockTime?.workRemainingTime)}`
+      : clockTime.overTime
+      ? `${projectName} | OVERTIME | ${generateClockData(clockTime?.overTime)}`
       : `CLOCK | ${clockTime.regularClock?.toLocaleTimeString()}`;
 
   return (
