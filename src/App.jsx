@@ -781,16 +781,18 @@ function App() {
   });
 
   const onSubmit = (data) => {
-    data.id = uuidv4();
+    const newData = { ...data, id: uuidv4() };
     encryptData(`projects`, {
-      projects: [data],
-      current: data,
+      projects: [newData],
+      current: newData,
     });
     setOpenModal(false);
     setClockTime((prevClockTime) => {
       return {
         ...prevClockTime,
-        localStorageKey: storageKey,
+        localStorageKey: `x-app-ct-${
+          newData.id
+        }-${new Date().toLocaleDateString()}`,
       };
     });
   };
