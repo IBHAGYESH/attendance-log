@@ -12,7 +12,6 @@ export const ClockTimeProvider = ({ children }) => {
     /**
      *
      */
-    projectName: null, // project name
     date: new Date(), // current date
     shiftMinutes: 0, // target runtime
     /**

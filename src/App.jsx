@@ -208,7 +208,6 @@ function App() {
           /**
            *
            */
-          projectName: data.projectName,
           date: data.date,
           shiftMinutes: data.shiftMinutes,
           /**
