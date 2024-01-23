@@ -73,7 +73,7 @@ function App() {
   let last = new Date().getTime();
 
   setInterval(function () {
-    var current = new Date().getTime();
+    const current = new Date().getTime();
     if (current - last > 3000 && clockTime.startTime) {
       console.warn("power was suspended");
       const data = decryptData(storageKey);

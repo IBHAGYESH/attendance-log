@@ -26,8 +26,6 @@ import * as yup from "yup";
 const projectName = decryptData(`projects`)?.current?.projectName;
 const projectId = decryptData(`projects`)?.current?.id;
 
-console.log(projectName, "<<<");
-
 const validationSchema = yup.object({
   projectName: yup.string().lowercase().trim().required("Email is required"),
   projectHours: yup.number().required("Email is required"),
