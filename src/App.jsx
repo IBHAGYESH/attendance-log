@@ -70,7 +70,7 @@ function App() {
 
   const storageKey = useMemo(() => {
     return `x-app-ct-${
-      currentProjectData.id
+      currentProjectData?.id
     }-${new Date().toLocaleDateString()}`;
   }, [currentProjectData]);
 
