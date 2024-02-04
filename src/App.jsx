@@ -48,7 +48,7 @@ function App() {
    */
   useEffect(() => {
     const data = decryptData(`projects`);
-    if (typeof data.current !== "string") {
+    if (typeof data?.current !== "string") {
       console.log(data, "migrating the old data into new data", {
         projects: data.projects,
         current: data.projects[0].id,
@@ -64,7 +64,7 @@ function App() {
 
   const [currentProjectData, setCurrentProjectData] = useState(
     decryptData(`projects`)?.projects.find(
-      (project) => project.id === decryptData(`projects`).current
+      (project) => project.id === decryptData(`projects`)?.current
     )
   );
 
@@ -214,7 +214,7 @@ function App() {
         return {
           ...prevClockTime,
           localStorageKey: storageKey,
-          shiftMinutes: currentProjectData.projectHours,
+          shiftMinutes: currentProjectData?.projectHours,
         };
       });
     }
