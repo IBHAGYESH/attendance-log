@@ -28,6 +28,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import HistoryIcon from "@mui/icons-material/History";
 import useTheme from "../hooks/useTheme";
 import { FormContainer, TimePickerElement } from "react-hook-form-mui";
+import FolderSpecialIcon from "@mui/icons-material/FolderSpecial";
 
 function ScrollTop(props) {
   const { children, window } = props;
@@ -75,6 +76,11 @@ const listItems = [
     listIcon: <HistoryIcon />,
     listText: "Log History",
     route: "/log-history",
+  },
+  {
+    listIcon: <FolderSpecialIcon />,
+    listText: "Projects",
+    route: "/projects",
   },
 ];
 
