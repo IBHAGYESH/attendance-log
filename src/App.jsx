@@ -43,6 +43,23 @@ function App() {
   const { clockTime, setClockTime } = useClockTime();
   // console.log(clockTime, "::::");
 
+  /**
+   * migrate script
+   */
+  useEffect(() => {
+    const data = decryptData(`projects`);
+    if (typeof data.current !== "string") {
+      console.log(data, "migrating the old data into new data", {
+        projects: data.projects,
+        current: data.projects[0].id,
+      });
+      encryptData(`projects`, {
+        projects: data.projects,
+        current: data.projects[0].id,
+      });
+    }
+  }, []);
+
   const [openModal, setOpenModal] = useState(false);
 
   const [currentProjectData, setCurrentProjectData] = useState(
@@ -186,23 +203,6 @@ function App() {
     }
     last = current;
   }, 1 * 1000);
-
-  /**
-   * migrate script
-   */
-  useEffect(() => {
-    const data = decryptData(`projects`);
-    if (typeof data.current !== "string") {
-      console.log(data, "migrating the old data into new data", {
-        projects: data.projects,
-        current: data.projects[0].id,
-      });
-      encryptData(`projects`, {
-        projects: data.projects,
-        current: data.projects[0].id,
-      });
-    }
-  }, []);
 
   useEffect(() => {
     // register a new project if there is no project to begin with
