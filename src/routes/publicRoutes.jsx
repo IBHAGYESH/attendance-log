@@ -10,6 +10,7 @@ const AuthenticatedLayout = React.lazy(() =>
 
 const Home = React.lazy(() => import("../pages/Home"));
 const LogHistory = React.lazy(() => import("../pages/LogHistory"));
+const Projects = React.lazy(() => import("../pages/Projects"));
 const NotFound = React.lazy(() => import("../pages/NotFound"));
 
 const publicRoutes = [
@@ -28,6 +29,10 @@ const publicRoutes = [
       {
         path: "log-history",
         element: LazyLoadComponent(<LogHistory />),
+      },
+      {
+        path: "projects",
+        element: LazyLoadComponent(<Projects />),
       },
       {
         path: "*",
