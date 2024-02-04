@@ -48,14 +48,14 @@ function App() {
    */
   useEffect(() => {
     const data = decryptData(`projects`);
-    if (typeof data?.current !== "string") {
+    if (data && typeof data?.current !== "string") {
       console.log(data, "migrating the old data into new data", {
-        projects: data.projects,
-        current: data.projects[0].id,
+        projects: data?.projects,
+        current: data?.projects[0]?.id,
       });
       encryptData(`projects`, {
-        projects: data.projects,
-        current: data.projects[0].id,
+        projects: data?.projects,
+        current: data?.projects[0]?.id,
       });
     }
   }, []);
