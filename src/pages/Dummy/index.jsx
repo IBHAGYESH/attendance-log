@@ -7,7 +7,10 @@ import { useEffect } from "react";
 function Dummy() {
   useEffect(() => {
     const data = decryptData(`projects`);
-    console.log(data, "::");
+    // console.log(data, "::");
+    if (typeof data.current !== "string") {
+      console.log(data, "<<");
+    }
     encryptData(`projects`, {
       projects: data.projects,
       current: data.projects[0].id,

@@ -13,7 +13,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import Modal from "@mui/material/Modal";
 import CallMadeIcon from "@mui/icons-material/CallMade";
@@ -24,7 +24,8 @@ import Meta from "../../components/Meta";
 import { prepareData } from "../../utils/storage";
 import { months, convertToArrays } from "../../utils";
 import useClockTime from "../../hooks/useClockTime";
-import { encryptData } from "../../utils/crypto";
+import { encryptData, decryptData } from "../../utils/crypto";
+import { style } from "../../utils";
 
 const columns = [
   {
@@ -82,37 +83,38 @@ const columns = [
   },
 ];
 
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 500,
-  bgcolor: "background.paper",
-  border: "2px solid #fff",
-  boxShadow: 24,
-  p: 4,
-};
-
 const LogHistory = () => {
-  const { clockTime } = useClockTime();
+  // const { clockTime } = useClockTime();
+
+  const [selectedProject, setSelectedProject] = useState(
+    decryptData(`projects`)?.projects.find(
+      (project) => project.id === decryptData(`projects`).current
+    ).id
+  );
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const [rows, setRows] = useState(prepareData(selectedYear, selectedMonth));
+
+  // const [rows, setRows] = useState(
+  //   prepareData(selectedProject, selectedYear, selectedMonth)
+  // );
+
+  const rows = useMemo(() => {
+    return prepareData(selectedProject, selectedYear, selectedMonth);
+  }, [selectedProject, selectedYear, selectedMonth]);
+
   const [dayData, setDayData] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [modalType, setModalType] = useState(null);
 
-  const saveLocalData = useCallback((data) => {
-    encryptData(data.localStorageKey, data);
-  }, []);
+  // const saveLocalData = useCallback((data) => {
+  //   encryptData(data.localStorageKey, data);
+  // }, []);
 
-  useEffect(() => {
-    if (clockTime.startTime) {
-      saveLocalData(clockTime);
-      setRows(prepareData(selectedYear, selectedMonth));
-    }
-  }, [clockTime, selectedMonth, selectedYear, saveLocalData]);
+  // useEffect(() => {
+  //   if (clockTime.startTime) {
+  //     saveLocalData(clockTime);
+  //   }
+  // }, [clockTime, selectedProject, selectedMonth, selectedYear, saveLocalData]);
 
   const renderModal = () => {
     switch (modalType) {
@@ -228,90 +230,100 @@ const LogHistory = () => {
       >
         {renderModal()}
       </Modal>
-      <Stack marginTop={"1%"}>
-        <Stack
-          direction={"row"}
-          justifyContent={"space-between"}
-          width={"100%"}
-        >
-          <FormControl sx={{ width: "100%" }}>
-            <InputLabel id="demo-simple-select-label">YEAR</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              label="YEAR"
-              value={selectedYear}
-              defaultValue={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-            >
-              <MenuItem value={2024}>2024</MenuItem>
-            </Select>
-          </FormControl>
-          <FormControl sx={{ width: "100%" }}>
-            <InputLabel id="demo-simple-select-label2">MONTH</InputLabel>
-            <Select
-              labelId="demo-simple-select-label2"
-              label="MONTH"
-              value={selectedMonth}
-              defaultValue={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-            >
-              {months.map((month) => (
-                <MenuItem value={month.number} key={month.number}>
-                  {month.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Stack>
-        <TableContainer>
-          <Table stickyHeader aria-label="sticky table">
-            <TableHead>
-              <TableRow>
-                {columns.map((column) => (
-                  <TableCell
-                    key={column.id}
-                    align={column.align}
-                    style={{ minWidth: column.minWidth }}
-                  >
-                    {column.label}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.map((row) => {
-                return (
-                  <TableRow hover role="checkbox" tabIndex={-1} key={row.date}>
-                    {columns.map((column) => {
-                      const value = row[column.id];
-                      return (
-                        <TableCell key={column.id} align={column.align}>
-                          {column.format ? (
-                            column.format(value)
-                          ) : (
-                            <MoreHorizIcon
-                              sx={{
-                                "&:hover": {
-                                  cursor: "pointer",
-                                },
-                              }}
-                              onClick={() => {
-                                setDayData(row);
-                                setOpenModal(true);
-                                setModalType(column.id);
-                              }}
-                            />
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <Stack direction={"row"}>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-label2">PROJECT</InputLabel>
+          <Select
+            labelId="demo-simple-select-label2"
+            label="PROJECT"
+            value={selectedProject}
+            defaultValue={selectedProject}
+            onChange={(e) => setSelectedProject(e.target.value)}
+          >
+            {decryptData(`projects`)?.projects.map((project) => (
+              <MenuItem value={project.id} key={project.id}>
+                {project.projectName}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-label">YEAR</InputLabel>
+          <Select
+            labelId="demo-simple-select-label"
+            label="YEAR"
+            value={selectedYear}
+            defaultValue={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+          >
+            <MenuItem value={2024}>2024</MenuItem>
+          </Select>
+        </FormControl>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-label2">MONTH</InputLabel>
+          <Select
+            labelId="demo-simple-select-label2"
+            label="MONTH"
+            value={selectedMonth}
+            defaultValue={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+          >
+            {months.map((month) => (
+              <MenuItem value={month.number} key={month.number}>
+                {month.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
       </Stack>
+      <TableContainer>
+        <Table stickyHeader aria-label="sticky table">
+          <TableHead>
+            <TableRow>
+              {columns.map((column) => (
+                <TableCell
+                  key={column.id}
+                  align={column.align}
+                  style={{ minWidth: column.minWidth }}
+                >
+                  {column.label}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((row) => {
+              return (
+                <TableRow hover role="checkbox" tabIndex={-1} key={row.date}>
+                  {columns.map((column) => {
+                    const value = row[column.id];
+                    return (
+                      <TableCell key={column.id} align={column.align}>
+                        {column.format ? (
+                          column.format(value)
+                        ) : (
+                          <MoreHorizIcon
+                            sx={{
+                              "&:hover": {
+                                cursor: "pointer",
+                              },
+                            }}
+                            onClick={() => {
+                              setDayData(row);
+                              setOpenModal(true);
+                              setModalType(column.id);
+                            }}
+                          />
+                        )}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 };

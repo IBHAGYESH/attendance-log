@@ -1,16 +1,15 @@
 import { decryptData } from "../utils/crypto";
 
-const fetchDataFromLocalStorage = (year, month) => {
+const fetchDataFromLocalStorage = (project, year, month) => {
   // Get the number of days in the selected month
   const lastDay = new Date(year, month, 0).getDate();
 
   // Initialize an array to store data for each day
   const allData = [];
-  const projectId = decryptData(`projects`)?.current?.id;
 
   // Loop through all days in the month
   for (let day = 1; day <= lastDay; day++) {
-    const key = `x-app-ct-${projectId}-${new Date(
+    const key = `x-app-ct-${project}-${new Date(
       `${year}-${month}-${day}`
     ).toLocaleDateString()}`;
 
@@ -23,12 +22,12 @@ const fetchDataFromLocalStorage = (year, month) => {
       allData.push({ day, data: dayData });
     }
   }
-  //   console.log("All data for selected year and month:", allData);
+  // console.log("All data for selected project, year and month:", allData);
   return allData.reverse();
 };
 
-export const prepareData = (year, month) => {
-  const daysData = fetchDataFromLocalStorage(year, month);
+export const prepareData = (project, year, month) => {
+  const daysData = fetchDataFromLocalStorage(project, year, month);
   const data = [];
   for (let day of daysData) {
     const {
@@ -55,5 +54,7 @@ export const prepareData = (year, month) => {
     };
     data.push(dayData);
   }
+
+  // console.log("transformed data for selected project, year and month:", data);
   return data;
 };

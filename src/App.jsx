@@ -17,18 +17,7 @@ import {
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 500,
-  bgcolor: "background.paper",
-  border: "2px solid #fff",
-  boxShadow: 24,
-  p: 4,
-};
+import { style } from "./utils";
 
 let elapsedMilliseconds = 0;
 
@@ -41,13 +30,14 @@ let workTimeCountdownMilliseconds = 0;
 let overTimeMilliseconds = 0;
 
 const validationSchema = yup.object({
-  projectName: yup.string().lowercase().trim().required("Email is required"),
-  projectHours: yup.number().required("Email is required"),
+  projectName: yup
+    .string()
+    .lowercase()
+    .trim()
+    .required("Project Name is required"),
+  projectHours: yup.number().required("Project Hours are required"),
+  projectBreakMinutes: yup.number().required("Project Break minutes required"),
 });
-
-const projectId = decryptData(`projects`)?.current?.id;
-
-const storageKey = `x-app-ct-${projectId}-${new Date().toLocaleDateString()}`;
 
 function App() {
   const { clockTime, setClockTime } = useClockTime();
@@ -55,7 +45,20 @@ function App() {
 
   const [openModal, setOpenModal] = useState(false);
 
+  const [currentProjectData, setCurrentProjectData] = useState(
+    decryptData(`projects`)?.projects.find(
+      (project) => project.id === decryptData(`projects`).current
+    )
+  );
+
+  const storageKey = useMemo(() => {
+    return `x-app-ct-${
+      currentProjectData.id
+    }-${new Date().toLocaleDateString()}`;
+  }, [currentProjectData]);
+
   const timerRef = useRef();
+  const powerOffTimerRef = useRef();
 
   const saveLocalData = useCallback((data) => {
     encryptData(data.localStorageKey, data);
@@ -72,109 +75,134 @@ function App() {
 
   let last = new Date().getTime();
 
-  setInterval(function () {
+  powerOffTimerRef.current = setInterval(function () {
     const current = new Date().getTime();
     if (current - last > 3000 && clockTime.startTime) {
       console.warn("power was suspended");
-      const data = decryptData(storageKey);
-      const recapeData = calculateDataDifference(data);
-
-      elapsedMilliseconds = recapeData.elapsedMilliseconds;
-
-      workTimeMilliseconds = recapeData.workTimeMilliseconds;
-      breakTimeMilliseconds = recapeData.breakTimeMilliseconds;
-      lastBreakTimeMilliseconds = recapeData.lastBreakTimeMilliseconds;
-
-      workTimeCountdownMilliseconds = recapeData.workTimeCountdownMilliseconds;
-
-      overTimeMilliseconds = recapeData.overTimeMilliseconds;
-
-      if (timerRef.current) {
-        // stop regular clock timer
-        // console.log("stopping regular clock timer - useEffect");
-        clearInterval(timerRef.current);
+      // just reload the page to sync data
+      if (powerOffTimerRef.current) {
+        clearInterval(powerOffTimerRef.current);
+        window.location.reload();
       }
-      // start all the timers
-      if (clockTime.breakOn) {
-        // console.log("starting break clock - power cut recovery");
-        timerRef.current = setInterval(() => {
-          elapsedMilliseconds += 1000;
-          breakTimeMilliseconds += 1000;
-          lastBreakTimeMilliseconds += 1000;
-          const newTime = new Date();
-          setClockTime((prevClockTime) => {
-            return {
-              /**
-               * break resume Flow
-               */
-              ...prevClockTime,
-              regularClock: newTime,
-              elapsedTime: new Date(elapsedMilliseconds),
-              elapsedMilliseconds: elapsedMilliseconds,
-              breakTime: new Date(breakTimeMilliseconds),
-              breakTimeMilliseconds: breakTimeMilliseconds,
-              lastBreakTimeMilliseconds: lastBreakTimeMilliseconds,
-            };
-          });
-        }, 1 * 1000);
-      } else {
-        if (!clockTime.finishTime) {
-          if (clockTime.overTimeOn) {
-            // console.log(
-            //   "starting work clock with overtime - power cut recovery"
-            // );
-            workTimeCountdownMilliseconds = 0;
-            timerRef.current = setInterval(() => {
-              elapsedMilliseconds += 1000;
-              workTimeMilliseconds += 1000;
-              overTimeMilliseconds += 1000;
-              const newTime = new Date();
-              setClockTime((prevClockTime) => {
-                return {
-                  /**
-                   * startWorkTimeClock Flow
-                   */
-                  ...prevClockTime,
-                  regularClock: newTime,
-                  elapsedTime: new Date(elapsedMilliseconds),
-                  elapsedMilliseconds: elapsedMilliseconds,
-                  workTime: new Date(workTimeMilliseconds),
-                  workTimeMilliseconds: workTimeMilliseconds,
-                  overTime: new Date(overTimeMilliseconds),
-                  overTimeMilliseconds: overTimeMilliseconds,
-                  workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
-                };
-              });
-            }, 1 * 1000);
-          } else {
-            // console.log("starting work clock - power cut recovery");
-            timerRef.current = setInterval(() => {
-              elapsedMilliseconds += 1000;
-              workTimeMilliseconds += 1000;
-              workTimeCountdownMilliseconds -= 1000;
-              const newTime = new Date();
-              setClockTime((prevClockTime) => {
-                return {
-                  /**
-                   * startWorkTimeClock Flow
-                   */
-                  ...prevClockTime,
-                  regularClock: newTime,
-                  elapsedTime: new Date(elapsedMilliseconds),
-                  elapsedMilliseconds: elapsedMilliseconds,
-                  workTime: new Date(workTimeMilliseconds),
-                  workTimeMilliseconds: workTimeMilliseconds,
-                  workRemainingTime: new Date(workTimeCountdownMilliseconds),
-                  workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
-                };
-              });
-            }, 1 * 1000);
-          }
-        }
-      }
+
+      // TODO: fix the infinite setinterval bug that blocks the main thread (occurs when app activates after going into sleep mode)
+
+      //   const data = decryptData(storageKey);
+      //   const recapeData = calculateDataDifference(data);
+
+      //   elapsedMilliseconds = recapeData.elapsedMilliseconds;
+
+      //   workTimeMilliseconds = recapeData.workTimeMilliseconds;
+      //   breakTimeMilliseconds = recapeData.breakTimeMilliseconds;
+      //   lastBreakTimeMilliseconds = recapeData.lastBreakTimeMilliseconds;
+
+      //   workTimeCountdownMilliseconds = recapeData.workTimeCountdownMilliseconds;
+
+      //   overTimeMilliseconds = recapeData.overTimeMilliseconds;
+
+      //   if (timerRef.current) {
+      //     // stop regular clock timer
+      //     // console.log("stopping regular clock timer - useEffect");
+      //     clearInterval(timerRef.current);
+      //   }
+      //   // start all the timers
+      //   if (clockTime.breakOn) {
+      //     // console.log("starting break clock - power cut recovery");
+      //     timerRef.current = setInterval(() => {
+      //       elapsedMilliseconds += 1000;
+      //       breakTimeMilliseconds += 1000;
+      //       lastBreakTimeMilliseconds += 1000;
+      //       const newTime = new Date();
+      //       setClockTime((prevClockTime) => {
+      //         return {
+      //           /**
+      //            * break resume Flow
+      //            */
+      //           ...prevClockTime,
+      //           regularClock: newTime,
+      //           elapsedTime: new Date(elapsedMilliseconds),
+      //           elapsedMilliseconds: elapsedMilliseconds,
+      //           breakTime: new Date(breakTimeMilliseconds),
+      //           breakTimeMilliseconds: breakTimeMilliseconds,
+      //           lastBreakTimeMilliseconds: lastBreakTimeMilliseconds,
+      //         };
+      //       });
+      //     }, 1 * 1000);
+      //   } else {
+      //     if (!clockTime.finishTime) {
+      //       if (clockTime.overTimeOn) {
+      //         // console.log(
+      //         //   "starting work clock with overtime - power cut recovery"
+      //         // );
+      //         workTimeCountdownMilliseconds = 0;
+      //         timerRef.current = setInterval(() => {
+      //           elapsedMilliseconds += 1000;
+      //           workTimeMilliseconds += 1000;
+      //           overTimeMilliseconds += 1000;
+      //           const newTime = new Date();
+      //           setClockTime((prevClockTime) => {
+      //             return {
+      //               /**
+      //                * startWorkTimeClock Flow
+      //                */
+      //               ...prevClockTime,
+      //               regularClock: newTime,
+      //               elapsedTime: new Date(elapsedMilliseconds),
+      //               elapsedMilliseconds: elapsedMilliseconds,
+      //               workTime: new Date(workTimeMilliseconds),
+      //               workTimeMilliseconds: workTimeMilliseconds,
+      //               overTime: new Date(overTimeMilliseconds),
+      //               overTimeMilliseconds: overTimeMilliseconds,
+      //               workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
+      //             };
+      //           });
+      //         }, 1 * 1000);
+      //       } else {
+      //         // console.log("starting work clock - power cut recovery");
+      //         timerRef.current = setInterval(() => {
+      //           elapsedMilliseconds += 1000;
+      //           workTimeMilliseconds += 1000;
+      //           workTimeCountdownMilliseconds -= 1000;
+      //           const newTime = new Date();
+      //           setClockTime((prevClockTime) => {
+      //             return {
+      //               /**
+      //                * startWorkTimeClock Flow
+      //                */
+      //               ...prevClockTime,
+      //               regularClock: newTime,
+      //               elapsedTime: new Date(elapsedMilliseconds),
+      //               elapsedMilliseconds: elapsedMilliseconds,
+      //               workTime: new Date(workTimeMilliseconds),
+      //               workTimeMilliseconds: workTimeMilliseconds,
+      //               workRemainingTime: new Date(workTimeCountdownMilliseconds),
+      //               workTimeCountdownMilliseconds: workTimeCountdownMilliseconds,
+      //             };
+      //           });
+      //         }, 1 * 1000);
+      //       }
+      //     }
+      //   }
     }
     last = current;
   }, 1 * 1000);
+
+  /**
+   * migrate script
+   */
+  useEffect(() => {
+    const data = decryptData(`projects`);
+    if (typeof data.current !== "string") {
+      console.log(data, "migrating the old data into new data", {
+        projects: data.projects,
+        current: data.projects[0].id,
+      });
+      encryptData(`projects`, {
+        projects: data.projects,
+        current: data.projects[0].id,
+      });
+    }
+  }, []);
 
   useEffect(() => {
     // register a new project if there is no project to begin with
@@ -186,17 +214,17 @@ function App() {
         return {
           ...prevClockTime,
           localStorageKey: storageKey,
-          shiftMinutes: decryptData(`projects`)?.current?.projectHours,
+          shiftMinutes: currentProjectData.projectHours,
         };
       });
     }
-  }, [setClockTime]);
+  }, [currentProjectData, setClockTime, storageKey]);
 
   /**
    * @description For loading data from db and syncing with current time
    */
   useEffect(() => {
-    // extract user data from token in cookie and set the auth context
+    // extract user data from token stored in local storage and set the auth context
     if (decryptData(storageKey)) {
       const data = decryptData(storageKey);
       // console.log("loaded local data", data);
@@ -360,7 +388,7 @@ function App() {
         }
       }
     }
-  }, [setClockTime]);
+  }, [setClockTime, storageKey]);
 
   /**
    * @description start regular clock on app mount
@@ -773,25 +801,27 @@ function App() {
   } = useForm({
     defaultValues: {
       projectName: "",
-      projectHours: "",
+      projectHours: 0,
+      projectBreakMinutes: 0,
     },
     resolver: yupResolver(validationSchema),
     mode: "onChange",
   });
 
   const onSubmit = (data) => {
-    const newData = { ...data, id: uuidv4() };
+    const id = uuidv4();
+    const newData = { ...data, id };
+
     encryptData(`projects`, {
       projects: [newData],
-      current: newData,
+      current: id,
     });
+
     setOpenModal(false);
     setClockTime((prevClockTime) => {
       return {
         ...prevClockTime,
-        localStorageKey: `x-app-ct-${
-          newData.id
-        }-${new Date().toLocaleDateString()}`,
+        localStorageKey: `x-app-ct-${id}-${new Date().toLocaleDateString()}`,
       };
     });
   };
@@ -827,6 +857,16 @@ function App() {
             variant="outlined"
             helperText="Project hours are required!"
             {...register("projectHours")}
+          />
+          <br />
+          <TextField
+            error={errors.projectBreakMinutes?.message}
+            id="outlined-basic"
+            label="Project Break Minutes"
+            type="number"
+            variant="outlined"
+            helperText="Project break minutes are required!"
+            {...register("projectBreakMinutes")}
           />
           <br />
           <Button

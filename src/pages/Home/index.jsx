@@ -7,11 +7,20 @@ import Clock from "./components/Clock";
 import ShiftEndTime from "./components/ShiftEndTime";
 import { generateClockData } from "../../utils/clock";
 import { decryptData } from "../../utils/crypto";
-
-const projectName = decryptData(`projects`)?.current?.projectName;
+import { useMemo, useState } from "react";
 
 const Home = () => {
   const { clockTime } = useClockTime();
+
+  const [currentProjectData, setCurrentProjectData] = useState(
+    decryptData(`projects`)?.projects.find(
+      (project) => project.id === decryptData(`projects`).current
+    )
+  );
+
+  const projectName = useMemo(() => {
+    return currentProjectData.projectName;
+  }, [currentProjectData]);
 
   const title =
     clockTime.startTime && clockTime.breakOn

@@ -144,6 +144,9 @@ export default function AuthenticatedLayout(props) {
         id="back-to-top-anchor"
         enableColorOnDark
         color="default"
+        sx={{
+          marginBottom: "20px",
+        }}
       >
         <Toolbar>
           <IconButton onClick={toggleSlider} color="inherit">
