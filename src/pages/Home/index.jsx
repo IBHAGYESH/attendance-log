@@ -14,12 +14,12 @@ const Home = () => {
 
   const [currentProjectData, setCurrentProjectData] = useState(
     decryptData(`projects`)?.projects.find(
-      (project) => project.id === decryptData(`projects`).current
+      (project) => project.id === decryptData(`projects`)?.current
     )
   );
 
   const projectName = useMemo(() => {
-    return currentProjectData.projectName;
+    return currentProjectData?.projectName;
   }, [currentProjectData]);
 
   const title =

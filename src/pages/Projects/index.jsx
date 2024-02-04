@@ -34,12 +34,12 @@ const Projects = () => {
 
   const [currentProjectData, setCurrentProjectData] = useState(
     decryptData(`projects`)?.projects.find(
-      (project) => project.id === decryptData(`projects`).current
+      (project) => project.id === decryptData(`projects`)?.current
     )
   );
 
   const projectName = useMemo(() => {
-    return currentProjectData.projectName;
+    return currentProjectData?.projectName;
   }, [currentProjectData]);
 
   const {
@@ -59,10 +59,10 @@ const Projects = () => {
 
   const onSubmit = (data) => {
     //TODO: add the logic to dynamically edit the projects
-    const newData = { ...data, id: currentProjectData.id };
+    const newData = { ...data, id: currentProjectData?.id };
     encryptData(`projects`, {
       projects: [newData],
-      current: currentProjectData.id,
+      current: currentProjectData?.id,
     });
     setOpenModal(false);
     navigate("/");
@@ -141,7 +141,7 @@ const Projects = () => {
 
   useEffect(() => {
     setValue("projectName", projectName);
-    setValue("projectHours", currentProjectData.projectHours);
+    setValue("projectHours", currentProjectData?.projectHours);
     setValue(
       "projectBreakMinutes",
       currentProjectData?.projectBreakMinutes
@@ -150,7 +150,7 @@ const Projects = () => {
     );
   }, [
     currentProjectData?.projectBreakMinutes,
-    currentProjectData.projectHours,
+    currentProjectData?.projectHours,
     projectName,
     setValue,
   ]);
