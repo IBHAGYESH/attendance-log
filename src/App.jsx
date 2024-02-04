@@ -852,7 +852,7 @@ function App() {
           <TextField
             error={errors.projectHours?.message}
             id="outlined-basic"
-            label="Project Hours (Minutes)"
+            label="Project Hours (in Minutes) Ex. 8Hrs -> 480 Minutes"
             type="number"
             variant="outlined"
             helperText="Project hours are required!"
